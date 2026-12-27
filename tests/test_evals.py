@@ -60,6 +60,7 @@ def test_changed_questions_are_listed():
 
 
 def test_same_request_is_sent_once(monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
     sent = []
     monkeypatch.setattr(ai, "_embed", lambda texts: sent.append(len(texts)) or [[1.0]] * len(texts))
     monkeypatch.setattr(ai, "ask_model", lambda q, c: sent.append(q) or ai.ModelAnswer(found=False, answer="", citations=[]))

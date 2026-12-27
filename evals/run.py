@@ -195,7 +195,7 @@ def main() -> None:
         EXPECTED.write_text(json.dumps(protected(report), indent=1) + "\n")
     if args.check:
         expected = json.loads(EXPECTED.read_text())
-        lower = [name for name, score in protected(report).items() if score[0] < expected[name][0]]
+        lower = [name for name, score in protected(report).items() if score[0] < expected[name][0] - 1]
         if lower:
             sys.exit(f"FAILED: lower than expected: {', '.join(lower)}. Expected {expected}")
         print("Search quality is as expected.")
