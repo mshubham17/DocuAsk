@@ -155,6 +155,15 @@ def list_documents(visitor: str) -> list[dict]:
             """, {"visitor": visitor}).fetchall()
 
 
+def get_page(visitor: str, document_id: int, number: int) -> dict | None:
+    with connect() as conn:
+        return conn.execute(f"""
+            SELECT d.name, d.page_count, p.page_number AS page, p.text
+            FROM documents d JOIN pages p ON p.document_id = d.id
+            WHERE d.id = %(document)s AND p.page_number = %(page)s AND {_VISIBLE}
+            """, {"document": document_id, "page": number, "visitor": visitor}).fetchone()
+
+
 def index_batch(visitor: str, document_id: int, embed) -> int:
     """Index the next few waiting chunks of the visitor's own document. Returns how many were done.
 

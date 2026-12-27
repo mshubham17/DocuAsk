@@ -111,6 +111,15 @@ def upload(visitor: Visitor, file: UploadFile = File()):
     return {"id": document_id, "new": new}
 
 
+@app.get("/api/documents/{document_id}/pages/{number}")
+def page(document_id: int, number: int, visitor: Visitor):
+    """The text of one page, so visitors can read a quote in its place."""
+    found = db.get_page(visitor, document_id, number)
+    if not found:
+        raise HTTPException(404, "This page is not available.")
+    return found
+
+
 @app.post("/api/documents/{document_id}/index")
 def index(document_id: int, visitor: Visitor):
     """Index one small batch. Calling it again continues where it stopped."""

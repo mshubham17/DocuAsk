@@ -23,6 +23,7 @@ flowchart LR
 ```
 
 - **Checked quotes:** code, not the AI, checks that each quote is on its page. The page number comes from the database.
+- **See the proof:** click a source to open its page beside the answer, with the quote highlighted.
 - **Private uploads:** each browser can only search the samples and its own files. [Tests](tests/test_privacy.py) try to break this.
   Uploads stop working after 24 hours, and "Delete now" removes them at once.
 - **Survives trouble:** indexing continues after an interruption. If Gemini fails, the app retries, then uses Groq, then shows a friendly message.

@@ -36,7 +36,7 @@ def ask(client, monkeypatch, *citations, found=True):
 def test_answer_has_document_page_and_quote(client, monkeypatch):
     result = ask(client, monkeypatch, (1, "The fee is 40 rupees."))
     assert result["status"] == "answered"
-    assert result["citations"] == [{"document": "a.pdf", "page": 7, "quote": "The fee is 40 rupees."}]
+    assert result["citations"] == [{"document_id": 1, "document": "a.pdf", "page": 7, "quote": "The fee is 40 rupees."}]
 
 
 def test_fake_quote_or_source_hides_the_answer(client, monkeypatch):

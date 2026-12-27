@@ -6,68 +6,142 @@
 <title>DocuAsk</title>
 <link rel="icon" href="data:,">
 <style>
-  :root { color-scheme: light dark; --bg:#f7f8f7; --card:#fff; --text:#1c2421; --soft:#5a6661; --line:#d5dcd8; --accent:#12664f; --on:#fff; --warn:#8a4b00; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#131715; --card:#1c2220; --text:#e8eeeb; --soft:#a3b0aa; --line:#36403b; --accent:#6fd0b0; --on:#0d1a15; --warn:#f0b768; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, sans-serif; }
-  main { max-width:680px; margin:0 auto; padding:32px 16px 64px; }
-  h1 { margin:0; font-size:1.75rem; } h2 { margin:0 0 12px; font-size:1.05rem; }
-  p { margin:4px 0; } .soft { color:var(--soft); }
-  .notice { margin:20px 0; color:var(--warn); }
-  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-top:16px; }
-  form { display:flex; flex-wrap:wrap; gap:10px; }
-  input { flex:1 1 240px; min-width:0; min-height:44px; padding:9px 12px; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px; }
-  button { min-height:44px; padding:0 20px; font:inherit; font-weight:600; color:var(--on); background:var(--accent); border:0; border-radius:8px; cursor:pointer; }
-  button:disabled { opacity:.55; cursor:wait; }
-  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
-  .plain { min-height:32px; padding:0 10px; font-size:.875rem; color:var(--text); background:none; border:1px solid var(--line); }
-  progress { width:100%; height:8px; accent-color:var(--accent); }
-  h3 { margin:18px 0 0; font-size:.95rem; }
-  ul { margin:8px 0 0; padding:0; list-style:none; } li { padding:8px 0; border-top:1px solid var(--line); }
-  .row { display:flex; gap:12px; align-items:center; justify-content:space-between; } .row span { min-width:0; } li, #answer, blockquote { overflow-wrap:anywhere; }
-  #answer { font-size:1.1rem; white-space:pre-wrap; }
-  figure { margin:16px 0 0; padding-top:14px; border-top:1px solid var(--line); }
-  figcaption { font-weight:600; } blockquote { margin:6px 0 0; color:var(--soft); }
+  :root { color-scheme:light dark; --desk:#dde2e4; --paper:#fff; --ink:#15191b; --soft:#4d585d; --rule:#b3bdc1; --mark:#ffe04a; --mark-ink:#15191b; --bad:#a32014; }
+  @media (prefers-color-scheme:dark) { :root { --desk:#14181a; --paper:#1f2527; --ink:#e9eded; --soft:#a5b0b4; --rule:#465155; --mark:#e9c832; --bad:#ff9a8c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--desk); color:var(--ink); font:15px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  button, textarea { font:inherit; color:inherit; }
+  button { background:none; border:0; padding:0; cursor:pointer; text-align:left; }
+  button:disabled { opacity:.45; cursor:default; }
+  :focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  h1, h2, h3, p, ul, blockquote { margin:0; padding:0; } ul { list-style:none; }
+  h2 { font-size:.9rem; font-weight:700; }
+  .soft { color:var(--soft); } .bad { color:var(--bad); } [hidden] { display:none !important; }
+  .link { text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--rule); }
+  .link:hover:not(:disabled) { text-decoration-color:currentColor; }
+  .solid { min-height:44px; padding:0 22px; background:var(--ink); color:var(--desk); font-weight:700; }
+
+  header { display:flex; flex-wrap:wrap; gap:4px 28px; align-items:baseline; padding:14px 24px; border-bottom:1px solid var(--rule); }
+  h1 { font-size:1.15rem; letter-spacing:-.02em; } header p { font-size:.85rem; flex:1 1 300px; }
+  main { display:grid; grid-template-columns:230px minmax(0,1fr) minmax(0,1.1fr); }
+  main > * { min-width:0; }
+
+  #shelf { padding:24px 20px 24px 24px; font-size:.9rem; }
+  #shelf h2 { margin:24px 0 4px; }
+  #shelf li { padding:9px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; }
+  .file:hover .name, .file[aria-current=true] .name { background:var(--mark); color:var(--mark-ink); }
+  .file { display:block; width:100%; min-height:28px; } .file small { display:block; color:var(--soft); font-size:.8rem; }
+  #add { display:block; width:100%; padding:14px; border:1.5px dashed var(--soft); }
+  #add:hover, .dropping #add { background:var(--mark); color:var(--mark-ink); border-style:solid; } #add:hover small, .dropping #add small { color:inherit; }
+  #add strong, #add small { display:block; }
+  progress { width:100%; height:6px; margin-top:6px; accent-color:var(--ink); }
+
+  #work { padding:24px 32px 64px; border-inline:1px solid var(--rule); }
+  #ask { background:var(--paper); border:1.5px solid var(--ink); display:flex; align-items:flex-end; }
+  #question { flex:1; min-width:0; resize:none; border:0; outline:0; background:none; padding:14px 16px; font-size:1.2rem; line-height:1.4; min-height:84px; }
+  #ask:focus-within { box-shadow:0 0 0 2px var(--ink); }
+  #ask-status { min-height:1.5em; margin:8px 0 0; }
+  #examples { margin-top:18px; } #examples li { padding:7px 0; }
+  article { padding:22px 0; border-top:1px solid var(--rule); } #answers article:first-child { border-top:0; }
+  article h2 { color:var(--soft); font-weight:400; overflow-wrap:anywhere; }
+  .answer { font-size:1.3rem; line-height:1.4; letter-spacing:-.01em; margin:6px 0 14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .source { display:block; width:100%; padding:10px 0 10px 14px; border-left:4px solid var(--rule); margin-top:8px; overflow-wrap:anywhere; }
+  .source:hover, .source[aria-pressed=true] { border-color:var(--mark); } .source b { display:block; font-size:.85rem; }
+  .source span { color:var(--soft); } .source[aria-pressed=true] span { color:var(--ink); }
+
+  #reader { padding:24px; display:flex; flex-direction:column; gap:10px; }
+  #bar { display:flex; gap:16px; align-items:baseline; } #bar h2 { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #bar button { min-height:32px; white-space:nowrap; }
+  #sheet { flex:1; min-height:0; overflow:auto; background:var(--paper); padding:36px 40px; box-shadow:0 1px 3px #0004; font:15px/1.6 Charter, "Bitstream Charter", Georgia, serif; white-space:pre-wrap; overflow-wrap:anywhere; }
+  mark { background:var(--mark); color:var(--mark-ink); padding:2px 0; }
+  #close { display:none; }
+
+  #intro { font-size:1.45rem; line-height:1.25; letter-spacing:-.02em; margin-bottom:16px; }
+  #shelf p { margin-top:8px; } #shelf li .link { margin-top:6px; min-height:28px; }
+
+  @media (min-width:1081px) {  /* each column scrolls on its own */
+    body { height:100vh; height:100dvh; display:flex; flex-direction:column; }
+    main { flex:1; min-height:0; } main > * { overflow:auto; }
+  }
+  @media (hover:none) { #add small span { display:none; } }
+  @media (max-width:1080px) {
+    main { grid-template-columns:230px minmax(0,1fr); } #work { border-right:0; }
+    #reader { display:none; position:fixed; inset:0; z-index:2; background:var(--desk); padding:14px; }
+    #reader.open { display:flex; } #close { display:block; }
+  }
+  @media (max-width:680px) {
+    header { padding:12px 16px; } main { display:flex; flex-direction:column; }
+    #work { padding:16px 16px 28px; border:0; order:-1; } #shelf { padding:16px; border-top:1px solid var(--rule); }
+    #sheet { padding:22px 18px; } #bar { flex-wrap:wrap; gap:4px 16px; } #bar h2 { flex-basis:100%; }
+    #bar button { min-height:44px; }
+  }
 </style>
 </head>
 <body>
-<main>
+<header>
   <h1>DocuAsk</h1>
-  <p class="soft">Ask your PDFs a question. Every answer shows its page and exact quote.</p>
-  <p class="notice"><strong>Please don't upload private or confidential documents.</strong> Text is sent to Google Gemini's free tier, which may use it to improve Google products, and to Groq when Gemini is busy.</p>
-
-  <section>
-    <h2>Documents</h2>
-    <form id="upload">
-      <input id="file" type="file" accept="application/pdf,.pdf" aria-label="PDF file, up to 4 MB" required>
-      <button>Upload</button>
-    </form>
-    <p id="upload-status" class="soft" role="status">PDF, up to 4 MB and 100 pages. Only you can search your uploads. They stop working after 24 hours and are then deleted.</p>
-    <div id="yours" hidden><h3>Your uploads</h3><ul id="uploads"></ul></div>
-    <h3>Sample documents</h3>
+  <p><strong>Please don't upload private or confidential documents.</strong> <span class="soft">Text goes to Google Gemini's free tier, which may use it to improve Google products, and to Groq when Gemini is busy.</span></p>
+</header>
+<main>
+  <section id="shelf" aria-label="Documents">
+    <input id="file" type="file" accept="application/pdf,.pdf" hidden>
+    <button id="add" type="button"><strong>Add a PDF</strong><small class="soft"><span>or drop it anywhere. </span>Up to 4 MB and 100 pages.</small></button>
+    <p id="upload-status" role="status"></p>
+    <div id="yours" hidden>
+      <h2>Your uploads</h2>
+      <ul id="uploads"></ul>
+      <p class="soft">Only you can open these. They stop working after 24 hours and are then deleted.</p>
+    </div>
+    <h2>Samples</h2>
     <ul id="samples"></ul>
   </section>
 
-  <section>
-    <h2>Question</h2>
+  <section id="work" aria-label="Questions and answers">
+    <h2 id="intro">Ask your PDFs a question. Every answer opens at the page it came from.</h2>
     <form id="ask">
-      <input id="question" maxlength="500" autocomplete="off" aria-label="Your question" placeholder="What does the document say about…" required>
-      <button>Ask</button>
+      <textarea id="question" rows="2" maxlength="500" aria-label="Your question" placeholder="Ask about any of these documents" required></textarea>
+      <button class="solid">Ask</button>
     </form>
     <p id="ask-status" class="soft" role="status"></p>
+    <div id="examples">
+      <h2>Try one</h2>
+      <ul>
+        <li><button type="button" class="link">How long is the Phoenix lander's robotic arm?</button></li>
+        <li><button type="button" class="link">Which plant species did not germinate on the moon soil simulant?</button></li>
+        <li><button type="button" class="link">How does the U.S. investment in the Phoenix mission compare with the value of the SLS Boosters contract?</button> <span class="soft">needs two documents</span></li>
+        <li><button type="button" class="link">Who are the astronauts on the Artemis II crew?</button> <span class="soft">not in the samples</span></li>
+      </ul>
+    </div>
+    <div id="answers"></div>
   </section>
 
-  <section id="result" aria-live="polite" hidden>
-    <h2>Answer</h2>
-    <p id="answer"></p>
-    <div id="citations"></div>
-  </section>
+  <aside id="reader" aria-label="Page reader">
+    <div id="bar">
+      <h2 id="title">Choose a document</h2>
+      <button id="previous" type="button" class="link" disabled>Previous</button>
+      <span id="position"></span>
+      <button id="next" type="button" class="link" disabled>Next</button>
+      <button id="close" type="button" class="link">Close</button>
+    </div>
+    <div id="sheet" tabindex="0" aria-labelledby="title"></div>
+    <p class="soft"><small>This is the text DocuAsk read from the PDF. Pictures and layout are not shown.</small></p>
+  </aside>
 </main>
 <script>
 const $ = id => document.getElementById(id);
+const pause = seconds => new Promise(done => setTimeout(done, seconds * 1000));
+const pagesOf = d => `${d.page_count} page${d.page_count === 1 ? "" : "s"}`;
+let library = [];
 
 // textContent shows document text as plain text, so it can never run as HTML.
-function make(tag, text) { const el = document.createElement(tag); el.textContent = text; return el; }
+function make(tag, text = "", className = "") {
+  const el = document.createElement(tag);
+  el.textContent = text; el.className = className;
+  if (tag === "button") el.type = "button";
+  return el;
+}
+
+function say(id, text, bad = false) { $(id).textContent = text; $(id).classList.toggle("bad", bad); }
 
 async function api(url, options) {
   let response;
@@ -78,47 +152,131 @@ async function api(url, options) {
   return body;
 }
 
-const pause = seconds => new Promise(done => setTimeout(done, seconds * 1000));
+// ---- The reader: any page of any document, with the quote marked ----
+
+const reader = { id: null, page: 1, count: 0, request: 0, from: null };
+const isOverlay = () => getComputedStyle($("close")).display !== "none";
+
+// Compare letters and digits only, because PDFs break lines and words in odd places.
+function squash(text) {
+  let letters = ""; const places = [];
+  for (let i = 0; i < text.length; i++)
+    for (const c of text[i].normalize("NFKC").toLowerCase())
+      if (/[\p{L}\p{N}]/u.test(c)) { letters += c; places.push(i); }
+  return { letters, places };
+}
+
+function markQuote(text, quote) {
+  const page = squash(text), wanted = squash(quote).letters;
+  const start = wanted ? page.letters.indexOf(wanted) : -1;
+  if (start < 0) return [text];
+  const from = page.places[start], to = page.places[start + wanted.length - 1] + 1;
+  return [text.slice(0, from), make("mark", text.slice(from, to)), text.slice(to)];
+}
+
+async function openPage(id, number, quote = "", show = true) {
+  const request = ++reader.request;
+  if (show && isOverlay() && !$("reader").classList.contains("open")) {
+    reader.from = document.activeElement;
+    $("reader").classList.add("open"); document.body.style.overflow = "hidden"; $("close").focus();
+  }
+  try {
+    const page = await api(`/api/documents/${id}/pages/${number}`);
+    if (request !== reader.request) return;  // something else was opened meanwhile
+    Object.assign(reader, { id, page: page.page, count: page.page_count });
+    $("title").textContent = $("title").title = page.name;
+    $("position").textContent = `${page.page} of ${page.page_count}`;
+    $("sheet").replaceChildren(...(page.text.trim() ? markQuote(page.text.replace(/\n[ \t]+/g, "\n"), quote) : ["No text on this page. It may be blank or a picture."]));
+    const mark = $("sheet").querySelector("mark");
+    $("sheet").scrollTop = mark ? mark.offsetTop - $("sheet").offsetTop - $("sheet").clientHeight / 3 : 0;
+  } catch (error) {
+    if (request !== reader.request) return;
+    reader.id = null; $("title").textContent = "Choose a document"; $("position").textContent = "";
+    $("sheet").textContent = error.message;
+  }
+  $("previous").disabled = !reader.id || reader.page <= 1;
+  $("next").disabled = !reader.id || reader.page >= reader.count;
+  showCurrent();
+}
+
+function showCurrent() {
+  for (const el of document.querySelectorAll(".file")) el.setAttribute("aria-current", el.dataset.id == reader.id);
+}
+
+function press(source) {
+  for (const el of document.querySelectorAll(".source")) el.setAttribute("aria-pressed", el === source);
+}
+
+function turn(step) {
+  if (!reader.id || reader.page + step < 1 || reader.page + step > reader.count) return;
+  press(null); openPage(reader.id, reader.page + step);
+}
+
+function closeReader() {
+  $("reader").classList.remove("open"); reader.id = null; press(null); showCurrent();
+  document.body.style.overflow = ""; reader.from?.focus();
+}
+
+$("previous").onclick = () => turn(-1);
+$("next").onclick = () => turn(1);
+$("close").onclick = closeReader;
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && $("reader").classList.contains("open")) closeReader();
+  if (event.target === $("question") || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key === "ArrowLeft") turn(-1);
+  if (event.key === "ArrowRight") turn(1);
+  if (event.key === "/" && !$("reader").classList.contains("open")) { event.preventDefault(); $("question").focus(); }
+});
+
+// ---- Documents ----
 
 function row(d) {
-  const item = document.createElement("li"), line = document.createElement("div");
-  line.className = "row";
-  line.append(make("span", `${d.name} (${d.page_count} page${d.page_count === 1 ? "" : "s"})`));
-  item.append(line);
+  const item = make("li"), open = make("button", "", "file");
+  open.append(make("span", d.name, "name"), make("small", pagesOf(d)));
+  open.dataset.id = d.id;
+  open.onclick = () => { press(null); openPage(d.id, 1); };
+  item.append(open);
   if (d.sample) return item;
-  const remove = make("button", "Delete now");
-  remove.type = "button"; remove.className = "plain"; remove.setAttribute("aria-label", `Delete ${d.name} now`);
+  if (d.skipped_pages.length) item.append(make("p", `No text on page ${d.skipped_pages.join(", ")}, so it can't be searched.`, "soft"));
+  if (d.indexed < d.chunks) {
+    const bar = make("progress"), note = make("p", "Getting it ready…", "soft");
+    bar.max = d.chunks; bar.value = d.indexed; bar.id = `bar-${d.id}`; note.id = `note-${d.id}`;
+    bar.setAttribute("aria-label", `Preparing ${d.name}`);
+    item.append(bar, note);
+  }
+  const remove = make("button", "Delete now", "link");
+  remove.setAttribute("aria-label", `Delete ${d.name} now`);
   remove.onclick = async () => {
     remove.disabled = true;
     try {
       await api(`/api/documents/${d.id}`, { method: "DELETE" });
-      $("result").hidden = true;  // the answer may quote the deleted file
-      $("upload-status").textContent = `Deleted ${d.name}.`;
-    } catch (error) { $("upload-status").textContent = error.message; }
+      // Remove every answer that quotes it, and close it if it is open.
+      for (const el of document.querySelectorAll("article")) if (el.documents.includes(d.id)) el.remove();
+      say("upload-status", `Deleted ${d.name}.`);
+      if (reader.id === d.id) { reader.id = null; openFirst(); }
+    } catch (error) { say("upload-status", error.message, true); }
     await showDocuments();
   };
-  line.append(remove);
-  if (d.skipped_pages.length) item.append(make("p", `No text on page ${d.skipped_pages.join(", ")} (blank or scanned), so it can't be searched.`));
-  if (d.indexed < d.chunks) {
-    const bar = document.createElement("progress");
-    bar.max = d.chunks; bar.value = d.indexed; bar.id = `bar-${d.id}`; bar.setAttribute("aria-label", `Indexing ${d.name}`);
-    const note = make("p", "Indexing…");
-    note.id = `note-${d.id}`; note.className = "soft";
-    item.append(bar, note);
-  }
+  item.append(remove);
   return item;
 }
 
 async function showDocuments() {
-  const documents = await api("/api/documents");
-  const own = documents.filter(d => !d.sample);
+  library = await api("/api/documents");
+  const own = library.filter(d => !d.sample);
   $("uploads").replaceChildren(...own.map(row));
   $("yours").hidden = !own.length;
-  $("samples").replaceChildren(...documents.filter(d => d.sample).map(row));
+  $("samples").replaceChildren(...library.filter(d => d.sample).map(row));
+  showCurrent();
   return own;
 }
 
-// Index small batches until everything is done. The server remembers what is finished,
+function openFirst() {
+  const first = library.find(d => d.sample);
+  if (first && !isOverlay()) openPage(first.id, 1, "", false);
+}
+
+// Prepare small batches until everything is done. The server remembers what is finished,
 // so after a closed tab or a lost connection this continues where it stopped.
 let indexing = false;
 async function indexWaiting() {
@@ -127,7 +285,7 @@ async function indexWaiting() {
   let failures = 0;
   try {
     for (let next; (next = (await showDocuments()).find(d => d.indexed < d.chunks));) {
-      const say = text => { const note = $(`note-${next.id}`); if (note) note.textContent = text; };
+      const note = text => { const el = $(`note-${next.id}`); if (el) el.textContent = text; };
       while (next.indexed < next.chunks) {
         try {
           Object.assign(next, await api(`/api/documents/${next.id}/index`, { method: "POST" }));
@@ -135,12 +293,12 @@ async function indexWaiting() {
           const bar = $(`bar-${next.id}`);
           if (!bar) break;  // deleted meanwhile
           bar.value = next.indexed;
-          const percent = Math.floor(100 * next.indexed / next.chunks);
-          say(next.wait ? `${percent}% indexed. Waiting for the free limit…` : `${percent}% indexed`);
+          const percent = `${Math.floor(100 * next.indexed / next.chunks)}% ready`;
+          note(next.wait ? `${percent}. Waiting for the free limit…` : percent);
           if (next.wait) await pause(next.wait);
         } catch (error) {
           if (!$(`bar-${next.id}`)) break;
-          if (++failures === 4) { say(`${error.message} Reload this page to continue.`); return; }
+          if (++failures === 4) { note(`${error.message} Reload this page to continue.`); return; }
           await pause(5 * failures);
         }
       }
@@ -148,47 +306,79 @@ async function indexWaiting() {
   } finally { indexing = false; }
 }
 
-function onSubmit(formId, statusId, waiting, work) {
-  $(formId).addEventListener("submit", async event => {
-    event.preventDefault();
-    const button = event.target.querySelector("button");
-    button.disabled = true;
-    $(statusId).textContent = waiting;
-    try { $(statusId).textContent = await work() || ""; }
-    catch (error) { $(statusId).textContent = error.message; }
-    finally { button.disabled = false; }
-  });
+async function upload(file) {
+  if (!file || $("add").disabled) return;
+  if (file.size > 4 * 1024 * 1024) return say("upload-status", "This PDF is too large. The limit is 4 MB.", true);
+  $("add").disabled = true;
+  say("upload-status", `Reading ${file.name}…`);
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    const saved = await api("/api/documents", { method: "POST", body: form });
+    await showDocuments();
+    say("upload-status", saved.new ? `Added ${file.name}.` : "You already have this file, so it was not added again.");
+    if (!isOverlay()) openPage(saved.id, 1, "", false);
+    indexWaiting().catch(() => {});
+  } catch (error) { say("upload-status", error.message, true); }
+  finally { $("add").disabled = false; $("file").value = ""; }
 }
 
-onSubmit("upload", "upload-status", "Reading your PDF…", async () => {
-  const file = $("file").files[0];
-  if (file.size > 4 * 1024 * 1024) throw new Error("This PDF is too large. The limit is 4 MB.");
-  const form = new FormData();
-  form.append("file", file);
-  const saved = await api("/api/documents", { method: "POST", body: form });
-  $("upload").reset();
-  await showDocuments();
-  indexWaiting().catch(() => {});
-  return saved.new ? `Saved ${file.name}. You can ask about each part as soon as it is indexed.` : "This file is already in the list, so it was not added again.";
+$("add").onclick = () => $("file").click();
+$("file").onchange = () => upload($("file").files[0]);
+let drags = 0;  // dragenter and dragleave also fire for every element inside the page
+const hasFile = event => event.dataTransfer?.types.includes("Files");
+addEventListener("dragenter", event => { if (hasFile(event)) { drags++; document.body.classList.add("dropping"); } });
+addEventListener("dragleave", event => { if (hasFile(event) && --drags <= 0) { drags = 0; document.body.classList.remove("dropping"); } });
+addEventListener("dragover", event => { if (hasFile(event)) event.preventDefault(); });
+addEventListener("drop", event => {
+  if (!hasFile(event)) return;
+  event.preventDefault(); drags = 0; document.body.classList.remove("dropping");
+  upload(event.dataTransfer.files[0]);
 });
 
-onSubmit("ask", "ask-status", "Searching your documents…", async () => {
-  $("result").hidden = true;
-  const result = await api("/api/ask", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question: $("question").value }),
-  });
-  $("answer").textContent = result.answer;
-  $("citations").replaceChildren(...result.citations.map(c => {
-    const figure = document.createElement("figure");
-    figure.append(make("figcaption", `${c.document}, page ${c.page}`), make("blockquote", `“${c.quote}”`));
-    return figure;
-  }));
-  $("result").hidden = false;
-});
+// ---- Questions ----
 
-indexWaiting().catch(error => { $("upload-status").textContent = error.message; });
+function showAnswer(question, result) {
+  const article = make("article");
+  article.documents = result.citations.map(c => c.document_id);
+  article.append(make("h2", question), make("p", result.answer, "answer"));
+  for (const c of result.citations) {
+    const source = make("button", "", "source");
+    source.append(make("b", `${c.document}, page ${c.page}`), make("span", `“${c.quote}”`));
+    source.setAttribute("aria-pressed", false);
+    source.onclick = () => { press(source); openPage(c.document_id, c.page, c.quote); };
+    article.append(source);
+  }
+  $("answers").prepend(article);
+  // On a wide screen, show the first source right away.
+  if (result.citations.length && !isOverlay()) article.querySelector(".source").click();
+}
+
+$("ask").onsubmit = async event => {
+  event.preventDefault();
+  const button = event.target.querySelector("button"), question = $("question").value.trim();
+  if (!question || button.disabled) return;
+  button.disabled = true;
+  const started = Date.now(), count = library.length;
+  const tick = () => say("ask-status", `Searching ${count || "your"} document${count === 1 ? "" : "s"}… ${Math.round((Date.now() - started) / 1000)} s`);
+  tick();
+  const timer = setInterval(tick, 1000);
+  try {
+    const result = await api("/api/ask", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }),
+    });
+    say("ask-status", ""); $("examples").hidden = true; $("question").value = "";
+    showAnswer(question, result);
+  } catch (error) { say("ask-status", error.message, true); }
+  finally { clearInterval(timer); button.disabled = false; }
+};
+$("question").onkeydown = event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); $("ask").requestSubmit(); }
+};
+for (const example of document.querySelectorAll("#examples button"))
+  example.onclick = () => { $("question").value = example.textContent; $("ask").requestSubmit(); };
+
+showDocuments().then(() => { openFirst(); return indexWaiting(); }).catch(error => say("upload-status", error.message, true));
 </script>
 </body>
 </html>

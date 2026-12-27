@@ -53,7 +53,7 @@ def answer_from_chunks(question: str, chunks: list[dict], ask=None) -> dict:
         if not quote_on_page(item.quote, chunk["page_text"]):
             continue  # the quote isn't on that page
         # Document and page come from our database, never from the model.
-        citation = {"document": chunk["document"], "page": chunk["page"], "quote": tidy(item.quote)}
+        citation = {"document_id": chunk["document_id"], "document": chunk["document"], "page": chunk["page"], "quote": tidy(item.quote)}
         if citation not in citations:
             citations.append(citation)
 

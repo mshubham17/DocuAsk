@@ -36,6 +36,9 @@ def test_visitor_a_cannot_reach_visitor_b(bob, new_visitor, fake_ai):
     reply = alice.post("/api/ask", json=QUESTION)
     assert reply.json()["status"] == "not_found" and "flowerpot" not in reply.text
     assert fake_ai["asked"] == []
+    page = f"/api/documents/{bob.document}/pages/1"
+    assert SECRET in bob.get(page).json()["text"]
+    assert alice.get(page).status_code == 404 and SECRET not in alice.get(page).text
     assert alice.post(f"/api/documents/{bob.document}/index").status_code == 404
     assert alice.delete(f"/api/documents/{bob.document}").status_code == 404
     # Uploading the same file gives Alice her own copy, and doesn't reveal that Bob has it.
@@ -67,6 +70,7 @@ def test_uploads_stop_working_after_24_hours_and_are_deleted(bob, new_visitor, m
     set_age(bob.document, 23)
     assert names(bob) == ["bob.pdf"]
     set_age(bob.document, 25)
+    assert bob.get(f"/api/documents/{bob.document}/pages/1").status_code == 404
     # Invisible at once, even before the cleanup runs.
     assert names(bob) == [] and "flowerpot" not in bob.post("/api/ask", json=QUESTION).text
     monkeypatch.setenv("CRON_SECRET", "test")
