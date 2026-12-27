@@ -1,0 +1,896 @@
+[
+ {
+  "id": "S01",
+  "type": "simple",
+  "question": "When were the Artemis Accords adopted?",
+  "answer": "October 13, 2020.",
+  "facts": [
+   [
+    "october 13, 2020",
+    "13 october 2020"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "artemis-accords.pdf",
+     "page": 9,
+     "quote": "Adopted on October 13, 2020, in the English language."
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S02",
+  "type": "simple",
+  "question": "What is a 'safety zone' in the Artemis Accords?",
+  "answer": "The area where Signatories notify and coordinate their activities to avoid harmful interference.",
+  "facts": [
+   [
+    "interference"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "artemis-accords.pdf",
+     "page": 7,
+     "quote": "The area wherein this notification and coordination will be implemented to avoid harmful interference is referred to as a 'safety zone'."
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S03",
+  "type": "simple",
+  "question": "Who keeps the original text of the Artemis Accords?",
+  "answer": "The Government of the United States of America.",
+  "facts": [
+   [
+    "united states",
+    "u.s.",
+    "us government"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "artemis-accords.pdf",
+     "page": 9,
+     "quote": "The Government of the United States of America will maintain the original text of these Accords"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S04",
+  "type": "simple",
+  "question": "Whom do the Accords' Signatories commit to informing about their space resource extraction, besides the public and the scientific community?",
+  "answer": "The Secretary-General of the United Nations.",
+  "facts": [
+   [
+    "secretary-general",
+    "secretary general"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "artemis-accords.pdf",
+     "page": 6,
+     "quote": "The Signatories commit to informing the Secretary-General of the United Nations as well as the public"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S05",
+  "type": "simple",
+  "question": "How many days did NASA take to definitize the BPOC letter contract?",
+  "answer": "499 days.",
+  "facts": [
+   [
+    "499"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 4,
+     "quote": "NASA took 499 days to definitize the letter contract"
+    },
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 28,
+     "quote": "undefinitized for 499 days"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S06",
+  "type": "simple",
+  "question": "In what year was the Constellation Program terminated?",
+  "answer": "2010.",
+  "facts": [
+   [
+    "2010"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 8,
+     "quote": "The Administration terminated the Constellation Program in 2010"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S07",
+  "type": "simple",
+  "question": "How many reports covering the SLS and Artemis had the NASA OIG issued since 2017?",
+  "answer": "19 reports.",
+  "facts": [
+   [
+    "19",
+    "nineteen"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 18,
+     "quote": "Since 2017, the NASA OIG has issued 19 reports covering the SLS"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S08",
+  "type": "simple",
+  "question": "How many objectives are in NASA's Moon to Mars plan?",
+  "answer": "63 objectives.",
+  "facts": [
+   [
+    "63"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 9,
+     "quote": "plan includes 63 objectives"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S09",
+  "type": "simple",
+  "question": "How long did the experiment growing plants in Mars and moon soil simulants last?",
+  "answer": "50 days.",
+  "facts": [
+   [
+    "50 day",
+    "50-day",
+    "fifty days"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 1,
+     "quote": "for a period of 50 days without any addition of nutrients"
+    },
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 3,
+     "quote": "50 days after April 8th, total biomass was harvested"
+    },
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 7,
+     "quote": "at the end of the 50 day experiment"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S10",
+  "type": "simple",
+  "question": "How many pots were used in the plant growth study?",
+  "answer": "840 pots.",
+  "facts": [
+   [
+    "840"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 3,
+     "quote": "This resulted in 840 pots"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S11",
+  "type": "simple",
+  "question": "Which plant species did not germinate on the moon soil simulant?",
+  "answer": "Common vetch (Vicia sativa sativa), a nitrogen fixer.",
+  "facts": [
+   [
+    "vetch",
+    "vicia sativa"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 4,
+     "quote": "Common vetch, a nitrogen fixer, did not germinate on moon soil."
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S12",
+  "type": "simple",
+  "question": "How deep were the layers that the plant study's Rhine river control soil came from?",
+  "answer": "10 metres deep.",
+  "facts": [
+   [
+    "10 m",
+    "10-m",
+    "ten met"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 2,
+     "quote": "we used coarse river Rhine soil from 10 m deep layers"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S13",
+  "type": "simple",
+  "question": "How long is the Phoenix lander's robotic arm?",
+  "answer": "2.35 metres (about 7.7 feet).",
+  "facts": [
+   [
+    "2.35",
+    "7.7"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 6,
+     "quote": "length of robotic arm 2.35 meters"
+    },
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 10,
+     "quote": "The aluminum and titanium arm is 2.35 meters (7.7 feet) long."
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S14",
+  "type": "simple",
+  "question": "How many ovens does Phoenix's Thermal and Evolved-Gas Analyzer have?",
+  "answer": "Eight, each used only once.",
+  "facts": [
+   [
+    "eight",
+    "8"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 12,
+     "quote": "The Thermal and Evolved-Gas Analyzer has eight tiny ovens for samples"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S15",
+  "type": "simple",
+  "question": "What percentage of the Martian atmosphere is carbon dioxide?",
+  "answer": "95.3%.",
+  "facts": [
+   [
+    "95.3"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 7,
+     "quote": "Atmosphere composed chiefly of carbon dioxide (95.3%)"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S16",
+  "type": "simple",
+  "question": "Why will the Mars Descent Imager not be used?",
+  "answer": "Tests found a possible data-handling problem during final descent, an unacceptable risk to a safe landing.",
+  "facts": [
+   [
+    "risk",
+    "safe landing",
+    "safety"
+   ],
+   [
+    "data"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 17,
+     "quote": "the risk to a safe landing would be unacceptable and the camera will not be used"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S17",
+  "type": "simple",
+  "question": "How many students should be in each group in Moon Munchies Lesson 6?",
+  "answer": "Two to four.",
+  "facts": [
+   [
+    "two to four",
+    "2 to 4",
+    "2-4",
+    "2–4",
+    "two and four"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 11,
+     "quote": "The teacher divides students into groups of two to four."
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S18",
+  "type": "simple",
+  "question": "What is the allowed height range for a student's lunar plant growth chamber?",
+  "answer": "5 to 11 inches.",
+  "facts": [
+   [
+    "5",
+    "five"
+   ],
+   [
+    "11",
+    "eleven"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 11,
+     "quote": "height is 5-11 inches"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S19",
+  "type": "simple",
+  "question": "About how much money should each student or team get for the classroom store?",
+  "answer": "About $16.00.",
+  "facts": [
+   [
+    "$16",
+    "16 dollars"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 14,
+     "quote": "Each student/team should receive approximately $16.00."
+    }
+   ]
+  ]
+ },
+ {
+  "id": "S20",
+  "type": "simple",
+  "question": "What should students wear at all times according to the Moon Munchies tool safety rules?",
+  "answer": "Safety goggles.",
+  "facts": [
+   [
+    "goggles"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 15,
+     "quote": "Students should wear safety goggles at all"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "M01",
+  "type": "multi",
+  "question": "What was the pH of the Mars soil simulant in the plant study, and which Phoenix instrument was designed to measure the pH of real Martian soil?",
+  "answer": "The simulant's pH was 7.3. Phoenix's wet chemistry laboratory, part of the Microscopy, Electrochemistry and Conductivity Analyzer, measures soil pH.",
+  "facts": [
+   [
+    "7.3"
+   ],
+   [
+    "wet chemistry",
+    "electrochemistry"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 3,
+     "quote": "Mars 2.6 2487.7 0.0 0.0 138.0 0.0 3.9 2.1 0.0 7.3 30.1"
+    }
+   ],
+   [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 13,
+     "quote": "Some sensors will give information about the pH of the soil"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "M02",
+  "type": "multi",
+  "question": "Which was planned to last longer: Phoenix's primary mission on Mars or the plant growth experiment? Give both lengths.",
+  "answer": "Phoenix's primary mission: 90 Martian days (92 Earth days), against 50 days for the plant experiment.",
+  "facts": [
+   [
+    "90",
+    "92"
+   ],
+   [
+    "50"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 6,
+     "quote": "Primary mission: 90 Martian days"
+    },
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 16,
+     "quote": "after it reaches Mars is 90 Martian days"
+    }
+   ],
+   [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 1,
+     "quote": "for a period of 50 days without any addition of nutrients"
+    },
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 3,
+     "quote": "50 days after April 8th, total biomass was harvested"
+    },
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 7,
+     "quote": "at the end of the 50 day experiment"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "M03",
+  "type": "multi",
+  "question": "What reason do both the Moon Munchies guide and the plant study give for growing plants on the Moon?",
+  "answer": "To provide food for the people there.",
+  "facts": [
+   [
+    "food",
+    "eat"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 4,
+     "quote": "to allow seeds/plants to grow so that astronauts will have food"
+    }
+   ],
+   [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 1,
+     "quote": "When humans will settle on the moon or Mars they will have to eat there."
+    }
+   ]
+  ]
+ },
+ {
+  "id": "M04",
+  "type": "multi",
+  "question": "When were the Artemis Accords adopted, and when did the Artemis I mission launch?",
+  "answer": "The Accords were adopted on October 13, 2020. Artemis I launched in November 2022.",
+  "facts": [
+   [
+    "october 13, 2020",
+    "13 october 2020"
+   ],
+   [
+    "november 2022"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "artemis-accords.pdf",
+     "page": 9,
+     "quote": "Adopted on October 13, 2020, in the English language."
+    }
+   ],
+   [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 9,
+     "quote": "launched in November 2022 and successfully concluded in December 2022"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "M05",
+  "type": "multi",
+  "question": "What kind of harm is Phoenix's planetary protection meant to prevent, and what kind are the Artemis Accords' safety zones meant to prevent?",
+  "answer": "Planetary protection prevents biological contamination. Safety zones prevent harmful interference with space activities.",
+  "facts": [
+   [
+    "contaminat"
+   ],
+   [
+    "interference"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 25,
+     "quote": "rules and practices used to avoid biological contamination in the process of exploration"
+    }
+   ],
+   [
+    {
+     "document": "artemis-accords.pdf",
+     "page": 7,
+     "quote": "to avoid harmful interference is referred to as a 'safety zone'"
+    },
+    {
+     "document": "artemis-accords.pdf",
+     "page": 8,
+     "quote": "The Signatories commit to respect reasonable safety zones to avoid harmful interference"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "M06",
+  "type": "multi",
+  "question": "How does the U.S. investment in the Phoenix mission compare with the value of NASA's SLS Boosters contract?",
+  "answer": "Phoenix: $420 million. Boosters contract: $4.4 billion, roughly ten times as much.",
+  "facts": [
+   [
+    "420"
+   ],
+   [
+    "4.4"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 6,
+     "quote": "U.S. investment of $420 million"
+    }
+   ],
+   [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 3,
+     "quote": "April 2006 to December 2023, $4.4 billion"
+    },
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 12,
+     "quote": "Period of Performance Contractor Boosters $4.4"
+    },
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 13,
+     "quote": "the contract has grown to $4.4 billion"
+    },
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 19,
+     "quote": "$4.4 billion under Artemis"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "M07",
+  "type": "multi",
+  "question": "How tall is the SLS core stage, and how much thrust do the two solid rocket boosters provide together?",
+  "answer": "The core stage is 212 feet tall. The boosters provide 7.2 million pounds of thrust.",
+  "facts": [
+   [
+    "212"
+   ],
+   [
+    "7.2"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 15,
+     "quote": "the world's tallest rocket stage at 212 feet in height"
+    }
+   ],
+   [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 10,
+     "quote": "The two boosters together will provide 7.2 million pounds of thrust"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "M08",
+  "type": "multi",
+  "question": "Which gets hotter: Phoenix's heat shield during entry or the samples in its Thermal and Evolved-Gas Analyzer? Give both peak temperatures in Celsius.",
+  "answer": "The heat shield, at about 1,420 °C. Samples reach up to 1,000 °C.",
+  "facts": [
+   [
+    "1,420",
+    "1420"
+   ],
+   [
+    "1,000",
+    "1000"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 22,
+     "quote": "a peak of about 1,420 degrees Celsius"
+    }
+   ],
+   [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 12,
+     "quote": "heats samples to temperatures as high as 1,000 degrees Celsius"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "M09",
+  "type": "multi",
+  "question": "In the plant study, how many seeds went into each pot, and which soil dried out fastest?",
+  "answer": "Five seeds per pot. The moon soil simulant dried out fastest.",
+  "facts": [
+   [
+    "five",
+    "5"
+   ],
+   [
+    "moon",
+    "lunar"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 3,
+     "quote": "In each pot we positioned five seeds"
+    },
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 8,
+     "quote": "five seeds were positioned in every pot"
+    }
+   ],
+   [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 5,
+     "quote": "Moon soil simulant dried out fastest."
+    }
+   ]
+  ]
+ },
+ {
+  "id": "M10",
+  "type": "multi",
+  "question": "How long do Lesson 5 and Lesson 6 of Moon Munchies each take?",
+  "answer": "Lesson 5 takes one hour. Lesson 6 takes five hours.",
+  "facts": [
+   [
+    "one hour",
+    "1 hour"
+   ],
+   [
+    "five hours",
+    "5 hours"
+   ]
+  ],
+  "evidence": [
+   [
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 1,
+     "quote": "Lesson Duration: One hour."
+    },
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 2,
+     "quote": "Lesson Duration One hour."
+    }
+   ],
+   [
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 7,
+     "quote": "Lesson Duration: Five hours."
+    },
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 8,
+     "quote": "Lesson Duration Five hours."
+    }
+   ]
+  ]
+ },
+ {
+  "id": "N01",
+  "type": "no_answer",
+  "question": "What did Phoenix find in the Martian soil after it landed?",
+  "answer": null,
+  "why_not": "The press kit was written before the landing.",
+  "facts": [],
+  "evidence": []
+ },
+ {
+  "id": "N02",
+  "type": "no_answer",
+  "question": "How many countries had signed the Artemis Accords by the end of 2025?",
+  "answer": null,
+  "why_not": "The document dates from 2020.",
+  "facts": [],
+  "evidence": []
+ },
+ {
+  "id": "N03",
+  "type": "no_answer",
+  "question": "How much did the experiment growing plants in moon and Mars soil simulants cost?",
+  "answer": null,
+  "why_not": "The study names its funder but gives no amount.",
+  "facts": [],
+  "evidence": []
+ },
+ {
+  "id": "N04",
+  "type": "no_answer",
+  "question": "What were the results of food safety tests on the crops harvested in the plant study?",
+  "answer": null,
+  "why_not": "The study reports no food safety tests.",
+  "facts": [],
+  "evidence": []
+ },
+ {
+  "id": "N05",
+  "type": "no_answer",
+  "question": "Who are the astronauts on the Artemis II crew?",
+  "answer": null,
+  "why_not": "The audit mentions Artemis II but names no crew.",
+  "facts": [],
+  "evidence": []
+ },
+ {
+  "id": "N06",
+  "type": "no_answer",
+  "question": "On what date did Artemis II launch?",
+  "answer": null,
+  "why_not": "The audit was published in 2023, before the launch.",
+  "facts": [],
+  "evidence": []
+ },
+ {
+  "id": "N07",
+  "type": "no_answer",
+  "question": "What fine does a country pay if it breaks the Artemis Accords?",
+  "answer": null,
+  "why_not": "The Accords set no penalties.",
+  "facts": [],
+  "evidence": []
+ },
+ {
+  "id": "N08",
+  "type": "no_answer",
+  "question": "What was the average student score on the Moon Munchies chamber rubric?",
+  "answer": null,
+  "why_not": "The guide contains the rubric but no results.",
+  "facts": [],
+  "evidence": []
+ },
+ {
+  "id": "N09",
+  "type": "no_answer",
+  "question": "How much did NASA's Mars Science Laboratory rover cost to build?",
+  "answer": null,
+  "why_not": "The press kit mentions the mission but not its cost.",
+  "facts": [],
+  "evidence": []
+ },
+ {
+  "id": "N10",
+  "type": "no_answer",
+  "question": "How much thrust does SpaceX's Starship produce at liftoff?",
+  "answer": null,
+  "why_not": "No document mentions Starship.",
+  "facts": [],
+  "evidence": []
+ }
+]

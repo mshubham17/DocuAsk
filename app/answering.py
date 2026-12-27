@@ -6,8 +6,15 @@ NOT_FOUND = "This is not in your documents."
 UNVERIFIED = "I found something related, but could not verify a supporting quote, so I am not showing an answer."
 
 
+def find_chunks(question: str) -> list[dict]:
+    return db.search(ai.embed_question(question))
+
+
 def answer_question(question: str) -> dict:
-    chunks = db.search(ai.embed_question(question))
+    return answer_from_chunks(question, find_chunks(question))
+
+
+def answer_from_chunks(question: str, chunks: list[dict]) -> dict:
     if not chunks:
         return {"status": "not_found", "answer": NOT_FOUND, "citations": []}
 

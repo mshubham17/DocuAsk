@@ -8,7 +8,8 @@ from psycopg.rows import dict_row
 
 from app.ai import EMBEDDING_SIZE
 
-SCHEMA = "public"  # the tests switch this to a temporary schema
+SCHEMA = "public"  # the tests switch this, so they never touch visitors' documents
+TOP_K = 5  # how many chunks each search returns
 
 TABLES = f"""
 CREATE TABLE IF NOT EXISTS documents (
@@ -80,7 +81,7 @@ def list_documents() -> list[dict]:
         return conn.execute("SELECT id, name, page_count FROM documents ORDER BY id").fetchall()
 
 
-def search(question_vector: list[float], limit: int = 5) -> list[dict]:
+def search(question_vector: list[float], limit: int = TOP_K) -> list[dict]:
     """Find the closest chunks. <=> is pgvector's cosine distance: smaller means closer."""
     with connect() as conn:
         return conn.execute(
