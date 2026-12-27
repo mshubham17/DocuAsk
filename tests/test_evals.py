@@ -4,7 +4,7 @@ import pytest
 from app import ai
 from evals import cache as cache_module
 from evals import run
-from evals.cache import Cache, Limiter
+from evals.cache import Cache, DailyLimit, Quota
 from evals.scoring import changes, mentions, score_question, summarize
 
 A, B, C = ({"document": "a.pdf", "page": n} for n in (1, 2, 3))
@@ -67,12 +67,43 @@ def test_same_request_is_sent_once(monkeypatch, tmp_path):
     assert sent[-1] == "Q" and len(sent) == 4
 
 
-def test_limiter_waits_for_a_free_minute(monkeypatch):
-    clock = [0.0]
-    monkeypatch.setattr(cache_module.time, "monotonic", lambda: clock[0])
-    monkeypatch.setattr(cache_module.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
-    limiter = Limiter(10)
-    limiter.wait(10)
-    assert clock[0] == 0
-    limiter.wait(1)
-    assert clock[0] > 60
+@pytest.fixture
+def clock(monkeypatch):
+    now = [1_800_000_000.0]  # exactly midnight in California, when the daily count resets
+    monkeypatch.setattr(cache_module.time, "time", lambda: now[0])
+    monkeypatch.setattr(cache_module.time, "sleep", lambda s: now.__setitem__(0, now[0] + s))
+    return now
+
+
+def test_quota_waits_for_requests_or_tokens_whichever_comes_first(clock, tmp_path):
+    cache = Cache(tmp_path / "cache.sqlite")
+    start = clock[0]
+    by_requests = Quota(cache, "a", per_minute=10, per_day=100, tokens_per_minute=1000)
+    by_requests.wait(10, 10)
+    assert clock[0] == start
+    by_requests.wait(1, 1)
+    assert clock[0] > start + 60
+    start = clock[0]
+    by_tokens = Quota(cache, "b", per_minute=10, per_day=100, tokens_per_minute=1000)
+    by_tokens.wait(1, 900)
+    by_tokens.wait(1, 200)
+    assert clock[0] > start + 60
+
+
+def test_daily_count_survives_a_restart_and_resets_the_next_day(clock, tmp_path):
+    def open_again():
+        return Quota(Cache(tmp_path / "cache.sqlite"), "a", per_minute=10, per_day=10, tokens_per_minute=1000)
+    open_again().wait(8, 1)
+    with pytest.raises(DailyLimit):
+        open_again().wait(3, 1)
+    assert open_again().used_today() == 8
+    clock[0] += 24 * 3600
+    open_again().wait(3, 1)
+    assert open_again().used_today() == 3
+
+
+def test_batches_respect_both_sizes():
+    texts = list(enumerate(["short"] * 40 + ["x" * 12_000] * 3))
+    groups = list(run.batches(texts))
+    assert [item for batch, _ in groups for item in batch] == texts
+    assert all(len(batch) <= run.BATCH_TEXTS and tokens <= run.BATCH_TOKENS for batch, tokens in groups)

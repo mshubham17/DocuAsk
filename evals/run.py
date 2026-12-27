@@ -22,7 +22,7 @@ from psycopg import sql
 
 from app import ai, answering, chunker, db
 from app.pdf_reader import read_pages
-from evals.cache import Cache, Limiter
+from evals.cache import Cache, DailyLimit, Quota, estimate_tokens
 from evals.scoring import changes, score_question, summarize
 
 HERE = Path(__file__).parent
@@ -31,10 +31,12 @@ QUESTIONS = HERE / "questions.json"
 BASELINE = HERE / "baseline.json"
 RESULTS = HERE / "results"
 
-# Free limits seen in AI Studio in December 2026: 100 embeddings and 15 answers a minute.
-EMBEDDINGS_PER_MINUTE = 90
-ANSWERS_PER_MINUTE = 12
-EMBED_AT_ONCE = 30
+# Google's free limits, from AI Studio in December 2026, and what we allow ourselves.
+#   gemini-embedding-2:    100 requests and 30,000 tokens a minute, 1,000 requests a day
+#   gemini-3.5-flash-lite: 15 requests a minute, 50 a day (maybe 500, not confirmed yet)
+EMBEDDING_LIMITS = {"per_minute": 90, "tokens_per_minute": 25_000, "per_day": 1000}
+ANSWER_LIMITS = {"per_minute": 12, "tokens_per_minute": 200_000, "per_day": 50}
+BATCH_TEXTS, BATCH_TOKENS = 30, 8_000
 
 
 def settings() -> dict:
@@ -46,22 +48,36 @@ def settings() -> dict:
     }
 
 
-def use_cache(cache: Cache) -> None:
-    """Put the cache and the speed limit between the app and Gemini."""
+def batches(items: list[tuple[int, str]]):
+    """Group texts so that no batch has too many texts or too many tokens."""
+    batch, total = [], 0
+    for index, text in items:
+        tokens = estimate_tokens(text)
+        if batch and (len(batch) == BATCH_TEXTS or total + tokens > BATCH_TOKENS):
+            yield batch, total
+            batch, total = [], 0
+        batch.append((index, text))
+        total += tokens
+    if batch:
+        yield batch, total
+
+
+def use_cache(cache: Cache) -> tuple[Quota, Quota]:
+    """Put the cache and the limits between the app and Gemini."""
     real_embed, real_ask = ai._embed, ai.ask_model
-    embed_limit, answer_limit = Limiter(EMBEDDINGS_PER_MINUTE), Limiter(ANSWERS_PER_MINUTE)
+    embed_quota = Quota(cache, ai.EMBEDDING_MODEL, **EMBEDDING_LIMITS)
+    answer_quota = Quota(cache, ai.ANSWER_MODEL, **ANSWER_LIMITS)
 
     def embed(texts):
         def key(text):
             return "embedding", ai.EMBEDDING_MODEL, ai.EMBEDDING_SIZE, text
         vectors = [cache.get(*key(text)) for text in texts]
-        missing = [i for i, vector in enumerate(vectors) if vector is None]
-        for start in range(0, len(missing), EMBED_AT_ONCE):
-            part = missing[start:start + EMBED_AT_ONCE]
-            embed_limit.wait(len(part))
-            for i, vector in zip(part, real_embed([texts[i] for i in part]), strict=True):
+        missing = [(i, texts[i]) for i, vector in enumerate(vectors) if vector is None]
+        for batch, tokens in batches(missing):
+            embed_quota.wait(len(batch), tokens)
+            for (i, text), vector in zip(batch, real_embed([text for _, text in batch]), strict=True):
                 vectors[i] = vector
-                cache.put(vector, *key(texts[i]))
+                cache.put(vector, *key(text))
         return vectors
 
     def ask_model(question, chunks):
@@ -69,12 +85,13 @@ def use_cache(cache: Cache) -> None:
                    [[c["document"], c["page"], c["text"]] for c in chunks])
         saved = cache.get(*request)
         if saved is None:
-            answer_limit.wait()
+            answer_quota.wait(1, estimate_tokens(ai.INSTRUCTIONS + question + "".join(c["text"] for c in chunks)))
             saved = real_ask(question, chunks).model_dump()
             cache.put(saved, *request)
         return ai.ModelAnswer.model_validate(saved)
 
     ai._embed, ai.ask_model = embed, ask_model
+    return embed_quota, answer_quota
 
 
 def load_samples() -> None:
@@ -136,10 +153,12 @@ def main() -> None:
         sys.exit("The questions or answer key changed since that result, so the scores can't be compared.")
 
     cache = Cache(HERE / "cache.sqlite")
-    use_cache(cache)
+    quotas = use_cache(cache)
     try:
         load_samples()
         rows = run_questions(json.loads(QUESTIONS.read_text()), args.search_only)
+    except DailyLimit as limit:
+        sys.exit(f"\nStopped before going over a daily limit. {limit}. Run the same command tomorrow to continue.")
     except APIError as error:
         reason = "a free limit was reached" if error.code == 429 else f"Gemini returned error {error.code}"
         sys.exit(f"\nStopped: {reason}. No scores were saved. Run the same command later to continue.")
@@ -157,7 +176,8 @@ def main() -> None:
     path = RESULTS / f"{now:%Y-%m-%d_%H%M%S}{'_search-only' if args.search_only else ''}.json"
     path.write_text(text)
     show(report, before)
-    print(f"\nSaved {path.relative_to(HERE.parent)}")
+    print("\nUsed today:", ", ".join(f"{q.model} {q.used_today()}/{q.per_day}" for q in quotas))
+    print(f"Saved {path.relative_to(HERE.parent)}")
     if not BASELINE.exists() and not args.search_only:
         BASELINE.write_text(text)
         print("This first full run is now the baseline.")
