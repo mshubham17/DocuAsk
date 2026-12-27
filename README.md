@@ -57,5 +57,3 @@ Needs Python 3.12, a Postgres database with pgvector, and a free Gemini key.
 | `python -m evals.run --note "what changed"` | Scores the 40 questions. Uses up to 40 free answers |
 | `python -m evals.run --search-only --check` | Scores search only, with no AI quota. GitHub runs this on every push |
 | `python -m evals.attacks` | Tests 10 PDFs with hidden instructions |
-
-Sample PDF sources and licences: [samples/CREDITS.md](samples/CREDITS.md)
