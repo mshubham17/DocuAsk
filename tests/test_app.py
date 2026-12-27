@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from app import ai, db, main
 from app.ai import Citation, ModelAnswer
 
-CHUNKS = [{"document": "a.pdf", "document_id": 1, "page": 7,
+CHUNKS = [{"id": 1, "document": "a.pdf", "document_id": 1, "page": 7,
            "text": "The fee is 40 rupees.", "page_text": "Intro. The fee is 40 rupees. End."}]
 
 
@@ -13,7 +13,8 @@ CHUNKS = [{"document": "a.pdf", "document_id": 1, "page": 7,
 def client(monkeypatch):
     monkeypatch.setattr(db, "create_tables", lambda: None)
     monkeypatch.setattr(ai, "embed_question", lambda q: [0.0])
-    monkeypatch.setattr(db, "search", lambda v: CHUNKS)
+    monkeypatch.setattr(db, "search", lambda *_: CHUNKS)
+    monkeypatch.setattr(db, "keyword_search", lambda *_: [])
     with TestClient(main.app) as c:
         yield c
 
@@ -42,7 +43,7 @@ def test_not_found(client, monkeypatch):
 
 
 def test_no_documents_never_calls_the_model(client, monkeypatch):
-    monkeypatch.setattr(db, "search", lambda v: [])
+    monkeypatch.setattr(db, "search", lambda *_: [])
     monkeypatch.setattr(ai, "ask_model", lambda q, c: pytest.fail("model was called"))
     assert client.post("/api/ask", json={"question": "Hi?"}).json()["status"] == "not_found"
 

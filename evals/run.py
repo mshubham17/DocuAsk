@@ -20,7 +20,7 @@ from dotenv import load_dotenv
 from google.genai.errors import APIError
 from psycopg import sql
 
-from app import ai, answering, chunker, db
+from app import ai, answering, chunker, db, search
 from app.pdf_reader import read_pages
 from evals.cache import Cache, DailyLimit, Quota, estimate_tokens
 from evals.scoring import changes, score_question, summarize
@@ -41,7 +41,8 @@ BATCH_TEXTS, BATCH_TOKENS = 30, 8_000
 
 def settings() -> dict:
     return {
-        "search": "vector", "top_k": db.TOP_K,
+        "search": "vector + keywords" if search.KEYWORDS else "vector", "top_k": search.TOP_K,
+        "rerank": search.RERANK, "max_per_document": search.MAX_PER_DOCUMENT,
         "chunk_size": chunker.CHUNK_SIZE, "chunk_overlap": chunker.CHUNK_OVERLAP,
         "embedding_model": ai.EMBEDDING_MODEL, "embedding_size": ai.EMBEDDING_SIZE,
         "answer_model": ai.ANSWER_MODEL,
@@ -112,11 +113,17 @@ def load_samples() -> None:
             db.save_document(file.name, pages, chunks, ai.embed_chunks(file.name, [c["text"] for c in chunks]))
 
 
-def run_questions(questions: list[dict], search_only: bool) -> list[dict]:
+def right_documents(question: dict) -> list[int] | None:
+    names = {e["document"] for group in question["evidence"] for e in group}
+    return [d["id"] for d in db.list_documents() if d["name"] in names] or None
+
+
+def run_questions(questions: list[dict], search_only: bool, pick_documents: bool) -> list[dict]:
     for question in questions:
         ai.embed_question(question["question"])  # one by one, to respect the speed limit
     with ThreadPoolExecutor(5) as pool:  # the vectors are saved now, so this only waits for the database
-        searches = list(pool.map(lambda q: answering.find_chunks(q["question"]), questions))
+        searches = list(pool.map(
+            lambda q: search.find_chunks(q["question"], right_documents(q) if pick_documents else None), questions))
     rows = []
     for question, chunks in zip(questions, searches, strict=True):
         result = None if search_only else answering.answer_from_chunks(question["question"], chunks)
@@ -132,7 +139,7 @@ def show(report: dict, before: dict | None) -> None:
 
     print(f"\n{'':36}{'before':>14}{'after':>14}" if before else "")
     for name, score in report["scores"].items():
-        old = f"{cell(before['scores'][name]):>14}" if before else ""
+        old = f"{cell(before['scores'][name]) if name in before['scores'] else 'not measured':>14}" if before else ""
         print(f"{name:36}{old}{cell(score):>14}")
     if before:
         print("\nQuestions that changed:")
@@ -144,7 +151,16 @@ def main() -> None:
     parser.add_argument("--note", default="", help="what changed in this run")
     parser.add_argument("--search-only", action="store_true", help="skip the answers and use no answer quota")
     parser.add_argument("--compare", type=Path, default=BASELINE, help="an earlier result to compare with")
+    # Try a setting without changing the app. The app's own values are in app/search.py and app/chunker.py.
+    parser.add_argument("--chunk-size", type=int, default=chunker.CHUNK_SIZE)
+    parser.add_argument("--chunk-overlap", type=int, default=chunker.CHUNK_OVERLAP)
+    parser.add_argument("--keywords", action=argparse.BooleanOptionalAction, default=search.KEYWORDS)
+    parser.add_argument("--rerank", action=argparse.BooleanOptionalAction, default=search.RERANK)
+    parser.add_argument("--max-per-document", type=int, default=search.MAX_PER_DOCUMENT)
+    parser.add_argument("--pick-documents", action="store_true", help="pretend the visitor picked the right documents")
     args = parser.parse_args()
+    chunker.CHUNK_SIZE, chunker.CHUNK_OVERLAP = args.chunk_size, args.chunk_overlap
+    search.KEYWORDS, search.RERANK, search.MAX_PER_DOCUMENT = args.keywords, args.rerank, args.max_per_document
     load_dotenv(HERE.parent / ".env")
 
     fingerprint = hashlib.sha256(QUESTIONS.read_bytes()).hexdigest()
@@ -156,7 +172,7 @@ def main() -> None:
     quotas = use_cache(cache)
     try:
         load_samples()
-        rows = run_questions(json.loads(QUESTIONS.read_text()), args.search_only)
+        rows = run_questions(json.loads(QUESTIONS.read_text()), args.search_only, args.pick_documents)
     except DailyLimit as limit:
         sys.exit(f"\nStopped before going over a daily limit. {limit}. Run the same command tomorrow to continue.")
     except APIError as error:
@@ -167,13 +183,14 @@ def main() -> None:
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE)
     report = {
         "date": now.isoformat(timespec="seconds"), "note": args.note, "search_only": args.search_only,
-        "commit": commit.stdout.strip(), "settings": settings(), "questions_sha256": fingerprint,
+        "commit": commit.stdout.strip(), "settings": settings() | {"documents_picked": args.pick_documents},
+        "questions_sha256": fingerprint,
         "requests_sent_to_gemini": cache.misses,
         "scores": summarize(rows), "questions": rows,
     }
     RESULTS.mkdir(exist_ok=True)
     text = json.dumps(report, indent=1, ensure_ascii=False) + "\n"
-    path = RESULTS / f"{now:%Y-%m-%d_%H%M%S}{'_search-only' if args.search_only else ''}.json"
+    path = RESULTS / f"{now:%Y-%m-%d_%H%M%S_%f}{'_search-only' if args.search_only else ''}.json"
     path.write_text(text)
     show(report, before)
     print("\nUsed today:", ", ".join(f"{q.model} {q.used_today()}/{q.per_day}" for q in quotas))

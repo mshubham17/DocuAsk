@@ -36,8 +36,15 @@ def test_upload_then_search_returns_the_closest_page(temporary_schema, monkeypat
         response = client.post("/api/documents", files={"file": ("pets.pdf", pdf(["Cats purr loudly", "Dogs bark loudly"]))})
         assert response.status_code == 201
         assert [d["name"] for d in client.get("/api/documents").json()] == ["pets.pdf"]
-    best = db.search(vector(1))[0]
+    best = db.search(vector(1), 5)[0]
     assert (best["document"], best["page"]) == ("pets.pdf", 2)
+
+    # Keyword search matches any word of the question, and both searches respect the document filter.
+    assert [c["page"] for c in db.keyword_search("Which animals were barking?", 5)] == [2]
+    assert db.keyword_search("the & | ! ' of", 5) == []
+    own = best["document_id"]
+    assert len(db.search(vector(1), 5, [own])) == 2 and db.search(vector(1), 5, [own + 1]) == []
+    assert db.keyword_search("bark", 5, [own + 1]) == db.keyword_search("bark", 5, []) == []
 
     monkeypatch.setattr(ai, "embed_question", lambda q: vector(1))
     monkeypatch.setattr(ai, "ask_model", lambda q, chunks: ai.ModelAnswer(

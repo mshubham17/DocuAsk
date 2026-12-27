@@ -9,7 +9,6 @@ from psycopg.rows import dict_row
 from app.ai import EMBEDDING_SIZE
 
 SCHEMA = "public"  # the tests switch this, so they never touch visitors' documents
-TOP_K = 5  # how many chunks each search returns
 
 TABLES = f"""
 CREATE TABLE IF NOT EXISTS documents (
@@ -33,6 +32,7 @@ CREATE TABLE IF NOT EXISTS chunks (
     FOREIGN KEY (document_id, page_number) REFERENCES pages ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS chunks_page ON chunks (document_id, page_number);
+CREATE INDEX IF NOT EXISTS chunks_words ON chunks USING gin (to_tsvector('english', text));
 """
 
 
@@ -81,17 +81,36 @@ def list_documents() -> list[dict]:
         return conn.execute("SELECT id, name, page_count FROM documents ORDER BY id").fetchall()
 
 
-def search(question_vector: list[float], limit: int = TOP_K) -> list[dict]:
-    """Find the closest chunks. <=> is pgvector's cosine distance: smaller means closer."""
+# Both searches return the same columns. A NULL document list means "all documents".
+_CHUNKS = """
+    SELECT c.id, d.name AS document, c.document_id, c.page_number AS page, c.text, p.text AS page_text
+    FROM chunks c
+    JOIN documents d ON d.id = c.document_id
+    JOIN pages p ON p.document_id = c.document_id AND p.page_number = c.page_number
+    WHERE (%(documents)s::bigint[] IS NULL OR c.document_id = ANY(%(documents)s))
+"""
+
+
+def search(question_vector: list[float], limit: int, document_ids: list[int] | None = None) -> list[dict]:
+    """Search by meaning. <=> is pgvector's cosine distance: smaller means closer."""
     with connect() as conn:
         return conn.execute(
-            """
-            SELECT d.name AS document, c.document_id, c.page_number AS page, c.text, p.text AS page_text
-            FROM chunks c
-            JOIN documents d ON d.id = c.document_id
-            JOIN pages p ON p.document_id = c.document_id AND p.page_number = c.page_number
-            ORDER BY c.embedding <=> %s::vector, c.id
-            LIMIT %s
+            _CHUNKS + "ORDER BY c.embedding <=> %(vector)s::vector, c.id LIMIT %(limit)s",
+            {"vector": _vector(question_vector), "limit": limit, "documents": document_ids},
+        ).fetchall()
+
+
+def keyword_search(question: str, limit: int, document_ids: list[int] | None = None) -> list[dict]:
+    """Search by words, using Postgres full-text search. Matching more of the words ranks higher."""
+    with connect() as conn:
+        # Postgres joins the words with & (all must match). A question needs | (any may match).
+        words = conn.execute(
+            "SELECT replace(plainto_tsquery('english', %s)::text, '&', '|') AS query", (question,)
+        ).fetchone()["query"]
+        return conn.execute(
+            _CHUNKS + """
+            AND to_tsvector('english', c.text) @@ %(words)s::tsquery
+            ORDER BY ts_rank(to_tsvector('english', c.text), %(words)s::tsquery) DESC, c.id LIMIT %(limit)s
             """,
-            (_vector(question_vector), limit),
+            {"words": words, "limit": limit, "documents": document_ids},
         ).fetchall()

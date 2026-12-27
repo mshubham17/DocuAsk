@@ -7,7 +7,7 @@ from evals import run
 from evals.cache import Cache, DailyLimit, Quota
 from evals.scoring import changes, mentions, score_question, summarize
 
-A, B, C = ({"document": "a.pdf", "page": n} for n in (1, 2, 3))
+A, B, C = ({"document": "a.pdf", "page": n, "quote": f"fact number {n}", "text": f"Here is fact number {n}."} for n in (1, 2, 3))
 MULTI = {"id": "M01", "type": "multi", "question": "?", "facts": [["5"], ["eat", "food"]], "evidence": [[A, B], [C]]}
 NONE = {"id": "N01", "type": "no_answer", "question": "?", "facts": [], "evidence": []}
 
@@ -30,6 +30,13 @@ def test_multi_page_question_needs_every_page():
     assert not score_question(MULTI, [A, B], None)["top5"]
 
 
+def test_right_page_is_not_enough_for_the_text_score():
+    wrong_part = C | {"text": "Another part of page 3."}
+    row = score_question(MULTI, [A, wrong_part], None)
+    assert row["top5"] and not row["text5"]
+    assert score_question(MULTI, [A, C], None)["text5"]
+
+
 def test_answer_needs_every_fact_and_a_verified_quote():
     assert score_question(MULTI, [], reply("answered", "5, to eat", A, C))["correct"]
     assert not score_question(MULTI, [], reply("answered", "5", A, C))["correct"]
@@ -49,7 +56,7 @@ def test_scores_count_the_right_questions():
 
 def test_changed_questions_are_listed():
     before, after = [score_question(MULTI, [A], None)], [score_question(MULTI, [A, C], None)]
-    assert changes(before, after) == ["M01 top 5: fail -> PASS  ?"]
+    assert changes(before, after) == ["M01 top 5: fail -> PASS  ?", "M01 text: fail -> PASS  ?"]
     assert changes(after, after) == []
 
 

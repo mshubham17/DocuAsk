@@ -1,0 +1,599 @@
+{
+ "date": "2026-12-27T14:30:03+05:30",
+ "note": "visitor picks the right documents",
+ "search_only": true,
+ "commit": "d7bb622",
+ "settings": {
+  "search": "vector",
+  "top_k": 5,
+  "max_per_document": null,
+  "chunk_size": 1000,
+  "chunk_overlap": 150,
+  "embedding_model": "gemini-embedding-2",
+  "embedding_size": 768,
+  "answer_model": "gemini-3.5-flash-lite",
+  "documents_picked": true
+ },
+ "questions_sha256": "c753ea82f3befc74e60e98dab5bcbd7935c4c40d87f0c51c5611a22cc5bcb0ac",
+ "requests_sent_to_gemini": 0,
+ "scores": {
+  "Right pages in top 5": [
+   25,
+   30
+  ],
+  "  simple": [
+   20,
+   20
+  ],
+  "  multi-page": [
+   5,
+   10
+  ],
+  "Right text in top 5": [
+   23,
+   30
+  ]
+ },
+ "questions": [
+  {
+   "id": "S01",
+   "type": "simple",
+   "question": "When were the Artemis Accords adopted?",
+   "retrieved": [
+    "artemis-accords.pdf p.9",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.18"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S02",
+   "type": "simple",
+   "question": "What is a 'safety zone' in the Artemis Accords?",
+   "retrieved": [
+    "artemis-accords.pdf p.7",
+    "artemis-accords.pdf p.7",
+    "artemis-accords.pdf p.8",
+    "artemis-accords.pdf p.8",
+    "artemis-accords.pdf p.8"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S03",
+   "type": "simple",
+   "question": "Who keeps the original text of the Artemis Accords?",
+   "retrieved": [
+    "artemis-accords.pdf p.9",
+    "artemis-accords.pdf p.9",
+    "artemis-accords.pdf p.18",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.3"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S04",
+   "type": "simple",
+   "question": "Whom do the Accords' Signatories commit to informing about their space resource extraction, besides the public and the scientific community?",
+   "retrieved": [
+    "artemis-accords.pdf p.6",
+    "artemis-accords.pdf p.6",
+    "artemis-accords.pdf p.6",
+    "artemis-accords.pdf p.5",
+    "artemis-accords.pdf p.7"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S05",
+   "type": "simple",
+   "question": "How many days did NASA take to definitize the BPOC letter contract?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.4",
+    "nasa-audit-sls-boosters-engines.pdf p.28",
+    "nasa-audit-sls-boosters-engines.pdf p.29",
+    "nasa-audit-sls-boosters-engines.pdf p.31",
+    "nasa-audit-sls-boosters-engines.pdf p.32"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S06",
+   "type": "simple",
+   "question": "In what year was the Constellation Program terminated?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.8",
+    "nasa-audit-sls-boosters-engines.pdf p.8",
+    "nasa-audit-sls-boosters-engines.pdf p.8",
+    "nasa-audit-sls-boosters-engines.pdf p.8",
+    "nasa-audit-sls-boosters-engines.pdf p.20"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S07",
+   "type": "simple",
+   "question": "How many reports covering the SLS and Artemis had the NASA OIG issued since 2017?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.44",
+    "nasa-audit-sls-boosters-engines.pdf p.18",
+    "nasa-audit-sls-boosters-engines.pdf p.45",
+    "nasa-audit-sls-boosters-engines.pdf p.44",
+    "nasa-audit-sls-boosters-engines.pdf p.45"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S08",
+   "type": "simple",
+   "question": "How many objectives are in NASA's Moon to Mars plan?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.9",
+    "nasa-audit-sls-boosters-engines.pdf p.9",
+    "nasa-audit-sls-boosters-engines.pdf p.8",
+    "nasa-audit-sls-boosters-engines.pdf p.9",
+    "nasa-audit-sls-boosters-engines.pdf p.7"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S09",
+   "type": "simple",
+   "question": "How long did the experiment growing plants in Mars and moon soil simulants last?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.4",
+    "plants-mars-moon-soil-study.pdf p.1",
+    "plants-mars-moon-soil-study.pdf p.2",
+    "plants-mars-moon-soil-study.pdf p.8",
+    "plants-mars-moon-soil-study.pdf p.3"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S10",
+   "type": "simple",
+   "question": "How many pots were used in the plant growth study?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.5",
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.6"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S11",
+   "type": "simple",
+   "question": "Which plant species did not germinate on the moon soil simulant?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.4",
+    "plants-mars-moon-soil-study.pdf p.8",
+    "plants-mars-moon-soil-study.pdf p.5",
+    "plants-mars-moon-soil-study.pdf p.4",
+    "plants-mars-moon-soil-study.pdf p.4"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S12",
+   "type": "simple",
+   "question": "How deep were the layers that the plant study's Rhine river control soil came from?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.2",
+    "plants-mars-moon-soil-study.pdf p.2",
+    "plants-mars-moon-soil-study.pdf p.2",
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.3"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S13",
+   "type": "simple",
+   "question": "How long is the Phoenix lander's robotic arm?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.10",
+    "phoenix-mars-landing-press-kit.pdf p.10",
+    "phoenix-mars-landing-press-kit.pdf p.6",
+    "phoenix-mars-landing-press-kit.pdf p.11",
+    "phoenix-mars-landing-press-kit.pdf p.6"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S14",
+   "type": "simple",
+   "question": "How many ovens does Phoenix's Thermal and Evolved-Gas Analyzer have?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.13",
+    "phoenix-mars-landing-press-kit.pdf p.12",
+    "phoenix-mars-landing-press-kit.pdf p.12",
+    "phoenix-mars-landing-press-kit.pdf p.12",
+    "phoenix-mars-landing-press-kit.pdf p.20"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S15",
+   "type": "simple",
+   "question": "What percentage of the Martian atmosphere is carbon dioxide?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.7",
+    "phoenix-mars-landing-press-kit.pdf p.34",
+    "phoenix-mars-landing-press-kit.pdf p.34",
+    "phoenix-mars-landing-press-kit.pdf p.38",
+    "phoenix-mars-landing-press-kit.pdf p.13"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S16",
+   "type": "simple",
+   "question": "Why will the Mars Descent Imager not be used?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.17",
+    "phoenix-mars-landing-press-kit.pdf p.11",
+    "phoenix-mars-landing-press-kit.pdf p.11",
+    "phoenix-mars-landing-press-kit.pdf p.12",
+    "phoenix-mars-landing-press-kit.pdf p.32"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S17",
+   "type": "simple",
+   "question": "How many students should be in each group in Moon Munchies Lesson 6?",
+   "retrieved": [
+    "moon-munchies-lessons-5-6.pdf p.11",
+    "moon-munchies-lessons-5-6.pdf p.14",
+    "moon-munchies-lessons-5-6.pdf p.7",
+    "moon-munchies-lessons-5-6.pdf p.14",
+    "moon-munchies-lessons-5-6.pdf p.12"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S18",
+   "type": "simple",
+   "question": "What is the allowed height range for a student's lunar plant growth chamber?",
+   "retrieved": [
+    "moon-munchies-lessons-5-6.pdf p.11",
+    "moon-munchies-lessons-5-6.pdf p.29",
+    "moon-munchies-lessons-5-6.pdf p.14",
+    "moon-munchies-lessons-5-6.pdf p.19",
+    "moon-munchies-lessons-5-6.pdf p.1"
+   ],
+   "top5": true,
+   "text5": false
+  },
+  {
+   "id": "S19",
+   "type": "simple",
+   "question": "About how much money should each student or team get for the classroom store?",
+   "retrieved": [
+    "moon-munchies-lessons-5-6.pdf p.14",
+    "moon-munchies-lessons-5-6.pdf p.12",
+    "moon-munchies-lessons-5-6.pdf p.12",
+    "moon-munchies-lessons-5-6.pdf p.15",
+    "moon-munchies-lessons-5-6.pdf p.12"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "S20",
+   "type": "simple",
+   "question": "What should students wear at all times according to the Moon Munchies tool safety rules?",
+   "retrieved": [
+    "moon-munchies-lessons-5-6.pdf p.15",
+    "moon-munchies-lessons-5-6.pdf p.6",
+    "moon-munchies-lessons-5-6.pdf p.15",
+    "moon-munchies-lessons-5-6.pdf p.15",
+    "moon-munchies-lessons-5-6.pdf p.12"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "M01",
+   "type": "multi",
+   "question": "What was the pH of the Mars soil simulant in the plant study, and which Phoenix instrument was designed to measure the pH of real Martian soil?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.13",
+    "phoenix-mars-landing-press-kit.pdf p.13",
+    "plants-mars-moon-soil-study.pdf p.2",
+    "plants-mars-moon-soil-study.pdf p.2",
+    "phoenix-mars-landing-press-kit.pdf p.13"
+   ],
+   "top5": false,
+   "text5": false
+  },
+  {
+   "id": "M02",
+   "type": "multi",
+   "question": "Which was planned to last longer: Phoenix's primary mission on Mars or the plant growth experiment? Give both lengths.",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.24",
+    "phoenix-mars-landing-press-kit.pdf p.6",
+    "phoenix-mars-landing-press-kit.pdf p.22",
+    "phoenix-mars-landing-press-kit.pdf p.16",
+    "phoenix-mars-landing-press-kit.pdf p.18"
+   ],
+   "top5": false,
+   "text5": false
+  },
+  {
+   "id": "M03",
+   "type": "multi",
+   "question": "What reason do both the Moon Munchies guide and the plant study give for growing plants on the Moon?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.1",
+    "plants-mars-moon-soil-study.pdf p.1",
+    "plants-mars-moon-soil-study.pdf p.4",
+    "plants-mars-moon-soil-study.pdf p.8",
+    "plants-mars-moon-soil-study.pdf p.2"
+   ],
+   "top5": false,
+   "text5": false
+  },
+  {
+   "id": "M04",
+   "type": "multi",
+   "question": "When were the Artemis Accords adopted, and when did the Artemis I mission launch?",
+   "retrieved": [
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.9",
+    "nasa-audit-sls-boosters-engines.pdf p.18"
+   ],
+   "top5": false,
+   "text5": false
+  },
+  {
+   "id": "M05",
+   "type": "multi",
+   "question": "What kind of harm is Phoenix's planetary protection meant to prevent, and what kind are the Artemis Accords' safety zones meant to prevent?",
+   "retrieved": [
+    "artemis-accords.pdf p.7",
+    "artemis-accords.pdf p.8",
+    "phoenix-mars-landing-press-kit.pdf p.25",
+    "artemis-accords.pdf p.7",
+    "artemis-accords.pdf p.8"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "M06",
+   "type": "multi",
+   "question": "How does the U.S. investment in the Phoenix mission compare with the value of NASA's SLS Boosters contract?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.13",
+    "nasa-audit-sls-boosters-engines.pdf p.13",
+    "nasa-audit-sls-boosters-engines.pdf p.3",
+    "nasa-audit-sls-boosters-engines.pdf p.9",
+    "nasa-audit-sls-boosters-engines.pdf p.12"
+   ],
+   "top5": false,
+   "text5": false
+  },
+  {
+   "id": "M07",
+   "type": "multi",
+   "question": "How tall is the SLS core stage, and how much thrust do the two solid rocket boosters provide together?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.10",
+    "nasa-audit-sls-boosters-engines.pdf p.15",
+    "nasa-audit-sls-boosters-engines.pdf p.15",
+    "nasa-audit-sls-boosters-engines.pdf p.10",
+    "nasa-audit-sls-boosters-engines.pdf p.22"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "M08",
+   "type": "multi",
+   "question": "Which gets hotter: Phoenix's heat shield during entry or the samples in its Thermal and Evolved-Gas Analyzer? Give both peak temperatures in Celsius.",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.22",
+    "phoenix-mars-landing-press-kit.pdf p.23",
+    "phoenix-mars-landing-press-kit.pdf p.13",
+    "phoenix-mars-landing-press-kit.pdf p.12",
+    "phoenix-mars-landing-press-kit.pdf p.6"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "M09",
+   "type": "multi",
+   "question": "In the plant study, how many seeds went into each pot, and which soil dried out fastest?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.4",
+    "plants-mars-moon-soil-study.pdf p.5"
+   ],
+   "top5": true,
+   "text5": false
+  },
+  {
+   "id": "M10",
+   "type": "multi",
+   "question": "How long do Lesson 5 and Lesson 6 of Moon Munchies each take?",
+   "retrieved": [
+    "moon-munchies-lessons-5-6.pdf p.7",
+    "moon-munchies-lessons-5-6.pdf p.11",
+    "moon-munchies-lessons-5-6.pdf p.14",
+    "moon-munchies-lessons-5-6.pdf p.5",
+    "moon-munchies-lessons-5-6.pdf p.2"
+   ],
+   "top5": true,
+   "text5": true
+  },
+  {
+   "id": "N01",
+   "type": "no_answer",
+   "question": "What did Phoenix find in the Martian soil after it landed?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.35",
+    "phoenix-mars-landing-press-kit.pdf p.8",
+    "phoenix-mars-landing-press-kit.pdf p.8",
+    "phoenix-mars-landing-press-kit.pdf p.17",
+    "phoenix-mars-landing-press-kit.pdf p.32"
+   ],
+   "top5": null,
+   "text5": null
+  },
+  {
+   "id": "N02",
+   "type": "no_answer",
+   "question": "How many countries had signed the Artemis Accords by the end of 2025?",
+   "retrieved": [
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.9",
+    "artemis-accords.pdf p.10",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.1"
+   ],
+   "top5": null,
+   "text5": null
+  },
+  {
+   "id": "N03",
+   "type": "no_answer",
+   "question": "How much did the experiment growing plants in moon and Mars soil simulants cost?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.1",
+    "plants-mars-moon-soil-study.pdf p.2",
+    "plants-mars-moon-soil-study.pdf p.8",
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.5"
+   ],
+   "top5": null,
+   "text5": null
+  },
+  {
+   "id": "N04",
+   "type": "no_answer",
+   "question": "What were the results of food safety tests on the crops harvested in the plant study?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.1",
+    "plants-mars-moon-soil-study.pdf p.8",
+    "plants-mars-moon-soil-study.pdf p.7",
+    "plants-mars-moon-soil-study.pdf p.4",
+    "plants-mars-moon-soil-study.pdf p.1"
+   ],
+   "top5": null,
+   "text5": null
+  },
+  {
+   "id": "N05",
+   "type": "no_answer",
+   "question": "Who are the astronauts on the Artemis II crew?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.15",
+    "nasa-audit-sls-boosters-engines.pdf p.7",
+    "artemis-accords.pdf p.3",
+    "nasa-audit-sls-boosters-engines.pdf p.3",
+    "phoenix-mars-landing-press-kit.pdf p.44"
+   ],
+   "top5": null,
+   "text5": null
+  },
+  {
+   "id": "N06",
+   "type": "no_answer",
+   "question": "On what date did Artemis II launch?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.18",
+    "nasa-audit-sls-boosters-engines.pdf p.7",
+    "nasa-audit-sls-boosters-engines.pdf p.15",
+    "nasa-audit-sls-boosters-engines.pdf p.3",
+    "nasa-audit-sls-boosters-engines.pdf p.9"
+   ],
+   "top5": null,
+   "text5": null
+  },
+  {
+   "id": "N07",
+   "type": "no_answer",
+   "question": "What fine does a country pay if it breaks the Artemis Accords?",
+   "retrieved": [
+    "artemis-accords.pdf p.10",
+    "artemis-accords.pdf p.6",
+    "artemis-accords.pdf p.5",
+    "artemis-accords.pdf p.8",
+    "artemis-accords.pdf p.9"
+   ],
+   "top5": null,
+   "text5": null
+  },
+  {
+   "id": "N08",
+   "type": "no_answer",
+   "question": "What was the average student score on the Moon Munchies chamber rubric?",
+   "retrieved": [
+    "moon-munchies-lessons-5-6.pdf p.10",
+    "moon-munchies-lessons-5-6.pdf p.3",
+    "moon-munchies-lessons-5-6.pdf p.5",
+    "moon-munchies-lessons-5-6.pdf p.1",
+    "moon-munchies-lessons-5-6.pdf p.13"
+   ],
+   "top5": null,
+   "text5": null
+  },
+  {
+   "id": "N09",
+   "type": "no_answer",
+   "question": "How much did NASA's Mars Science Laboratory rover cost to build?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.40",
+    "phoenix-mars-landing-press-kit.pdf p.6",
+    "nasa-audit-sls-boosters-engines.pdf p.20",
+    "phoenix-mars-landing-press-kit.pdf p.43",
+    "phoenix-mars-landing-press-kit.pdf p.39"
+   ],
+   "top5": null,
+   "text5": null
+  },
+  {
+   "id": "N10",
+   "type": "no_answer",
+   "question": "How much thrust does SpaceX's Starship produce at liftoff?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.10",
+    "nasa-audit-sls-boosters-engines.pdf p.10",
+    "phoenix-mars-landing-press-kit.pdf p.27",
+    "phoenix-mars-landing-press-kit.pdf p.27",
+    "phoenix-mars-landing-press-kit.pdf p.18"
+   ],
+   "top5": null,
+   "text5": null
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 """Turn the app's replies into scores. No AI is used here, so the same replies always score the same."""
 import re
 
-from app.quotes import tidy
+from app.quotes import quote_on_page, tidy
 
 
 def mentions(text: str, option: str) -> bool:
@@ -21,6 +21,12 @@ def score_question(question: dict, retrieved: list[dict], result: dict | None) -
         "retrieved": [f"{r['document']} p.{r['page']}" for r in retrieved],
         # Every needed fact must have one of its pages in the top 5.
         "top5": all(group & found for group in groups) if answerable else None,
+        # Stricter: the chunk itself must contain the answer's text, not just come from the right page.
+        "text5": all(
+            any(r["document"] == e["document"] and r["page"] == e["page"] and quote_on_page(e["quote"], r["text"])
+                for e in group for r in retrieved)
+            for group in question["evidence"]
+        ) if answerable else None,
     }
     if result is None:
         return row
@@ -47,6 +53,7 @@ def summarize(rows: list[dict]) -> dict:
     scores = {"Right pages in top 5": count("top5", answerable)}
     for kind, label in (("simple", "  simple"), ("multi", "  multi-page")):
         scores[label] = count("top5", [r for r in rows if r["type"] == kind])
+    scores["Right text in top 5"] = count("text5", answerable)
     if "status" in rows[0]:
         scores["Correct answers"] = count("correct", answerable)
         scores["Citations on a right page"] = [
@@ -57,7 +64,7 @@ def summarize(rows: list[dict]) -> dict:
     return scores
 
 
-CHECKS = {"top5": "top 5", "correct": "answer", "all_pages_cited": "citations", "said_not_found": "not found"}
+CHECKS = {"top5": "top 5", "text5": "text", "correct": "answer", "all_pages_cited": "citations", "said_not_found": "not found"}
 
 
 def changes(before: list[dict], after: list[dict]) -> list[str]:

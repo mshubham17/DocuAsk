@@ -4,7 +4,9 @@ CHUNK_SIZE = 1000  # characters
 CHUNK_OVERLAP = 150
 
 
-def split_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
+def split_text(text: str, size: int | None = None, overlap: int | None = None) -> list[str]:
+    size = CHUNK_SIZE if size is None else size
+    overlap = CHUNK_OVERLAP if overlap is None else overlap
     if not 0 <= overlap < size // 2:
         raise ValueError("overlap must be less than half of size")
     chunks = []
