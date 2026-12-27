@@ -1,0 +1,990 @@
+{
+ "date": "2026-12-27T14:24:48+05:30",
+ "note": "baseline",
+ "search_only": false,
+ "commit": "bb4329b",
+ "settings": {
+  "search": "vector",
+  "top_k": 5,
+  "chunk_size": 1000,
+  "chunk_overlap": 150,
+  "embedding_model": "gemini-embedding-2",
+  "embedding_size": 768,
+  "answer_model": "gemini-3.5-flash-lite"
+ },
+ "questions_sha256": "c753ea82f3befc74e60e98dab5bcbd7935c4c40d87f0c51c5611a22cc5bcb0ac",
+ "requests_sent_to_gemini": 22,
+ "scores": {
+  "Right pages in top 5": [
+   25,
+   30
+  ],
+  "  simple": [
+   20,
+   20
+  ],
+  "  multi-page": [
+   5,
+   10
+  ],
+  "Correct answers": [
+   24,
+   30
+  ],
+  "Citations on a right page": [
+   33,
+   35
+  ],
+  "Answers citing every needed page": [
+   23,
+   30
+  ],
+  "Correct \"not in your documents\"": [
+   10,
+   10
+  ]
+ },
+ "questions": [
+  {
+   "id": "S01",
+   "type": "simple",
+   "question": "When were the Artemis Accords adopted?",
+   "retrieved": [
+    "artemis-accords.pdf p.9",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.18"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "The Artemis Accords were adopted on October 13, 2020.",
+   "citations": [
+    {
+     "document": "artemis-accords.pdf",
+     "page": 9,
+     "quote": "Adopted on October 13, 2020, in the English language."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S02",
+   "type": "simple",
+   "question": "What is a 'safety zone' in the Artemis Accords?",
+   "retrieved": [
+    "artemis-accords.pdf p.7",
+    "artemis-accords.pdf p.7",
+    "artemis-accords.pdf p.8",
+    "artemis-accords.pdf p.8",
+    "artemis-accords.pdf p.8"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "A safety zone is the area wherein notification and coordination will be implemented to avoid harmful interference, and it should be the area in which nominal operations of a relevant activity or an anomalous event could reasonably cause harmful interference.",
+   "citations": [
+    {
+     "document": "artemis-accords.pdf",
+     "page": 7,
+     "quote": "The area wherein this notification and coordination will be implemented to avoid harmful interference is referred to as a 'safety zone'. A safety zone should be the area in which nominal operations of a relevant activity or an anomalous event could reasonably cause harmful interference."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S03",
+   "type": "simple",
+   "question": "Who keeps the original text of the Artemis Accords?",
+   "retrieved": [
+    "artemis-accords.pdf p.9",
+    "artemis-accords.pdf p.9",
+    "artemis-accords.pdf p.18",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.3"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "The Government of the United States of America maintains the original text of the Accords.",
+   "citations": [
+    {
+     "document": "artemis-accords.pdf",
+     "page": 9,
+     "quote": "The Government of the United States of America will maintain the original text of these Accords and transmit to the Secretary-General of the United Nations a copy of these"
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S04",
+   "type": "simple",
+   "question": "Whom do the Accords' Signatories commit to informing about their space resource extraction, besides the public and the scientific community?",
+   "retrieved": [
+    "artemis-accords.pdf p.6",
+    "artemis-accords.pdf p.6",
+    "artemis-accords.pdf p.6",
+    "artemis-accords.pdf p.5",
+    "artemis-accords.pdf p.7"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "The Signatories commit to informing the Secretary-General of the United Nations about their space resource extraction activities.",
+   "citations": [
+    {
+     "document": "artemis-accords.pdf",
+     "page": 6,
+     "quote": "The Signatories commit to informing the Secretary-General of the United Nations as well as the public and the international scientific community of their space resource extraction activities in accordance with the Outer Space Treaty."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S05",
+   "type": "simple",
+   "question": "How many days did NASA take to definitize the BPOC letter contract?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.4",
+    "nasa-audit-sls-boosters-engines.pdf p.28",
+    "nasa-audit-sls-boosters-engines.pdf p.29",
+    "nasa-audit-sls-boosters-engines.pdf p.31",
+    "nasa-audit-sls-boosters-engines.pdf p.32"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "NASA took 499 days to definitize the BPOC letter contract.",
+   "citations": [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 4,
+     "quote": "We found NASA took 499 days to definitize the letter contract, which is far outside the 180-day federal guidance."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S06",
+   "type": "simple",
+   "question": "In what year was the Constellation Program terminated?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.8",
+    "nasa-audit-sls-boosters-engines.pdf p.8",
+    "nasa-audit-sls-boosters-engines.pdf p.8",
+    "nasa-audit-sls-boosters-engines.pdf p.8",
+    "nasa-audit-sls-boosters-engines.pdf p.20"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "The Constellation Program was terminated in 2010.",
+   "citations": [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 8,
+     "quote": "The Administration terminated the Constellation Program in 2010, and Congress subsequently directed NASA to develop a heavy-lift rocket capable of meeting the Agency's long-term goal of human exploration of Mars."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S07",
+   "type": "simple",
+   "question": "How many reports covering the SLS and Artemis had the NASA OIG issued since 2017?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.44",
+    "nasa-audit-sls-boosters-engines.pdf p.18",
+    "nasa-audit-sls-boosters-engines.pdf p.45",
+    "nasa-audit-sls-boosters-engines.pdf p.44",
+    "nasa-audit-sls-boosters-engines.pdf p.45"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "Since 2017, the NASA OIG has issued 19 reports covering the SLS and NASA’s Artemis efforts.",
+   "citations": [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 18,
+     "quote": "Since 2017, the NASA OIG has issued 19 reports covering the SLS and NASA's Artemis efforts, including"
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S08",
+   "type": "simple",
+   "question": "How many objectives are in NASA's Moon to Mars plan?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.9",
+    "nasa-audit-sls-boosters-engines.pdf p.9",
+    "phoenix-mars-landing-press-kit.pdf p.44",
+    "nasa-audit-sls-boosters-engines.pdf p.8",
+    "phoenix-mars-landing-press-kit.pdf p.43"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "NASA's Moon to Mars plan contains 63 objectives.",
+   "citations": [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 9,
+     "quote": "The Moon to Mars plan includes 63 objectives broken down into 26 science objectives, 13 infrastructure objectives, 12 transportation and habitation objectives, and 12 operations objectives, a majority of which are reliant upon the SLS for"
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S09",
+   "type": "simple",
+   "question": "How long did the experiment growing plants in Mars and moon soil simulants last?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.4",
+    "plants-mars-moon-soil-study.pdf p.1",
+    "plants-mars-moon-soil-study.pdf p.2",
+    "plants-mars-moon-soil-study.pdf p.8",
+    "plants-mars-moon-soil-study.pdf p.3"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "The experiment growing plants in Mars and moon soil simulants lasted for a period of 50 days.",
+   "citations": [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 1,
+     "quote": "The results show that plants are able to germinate and grow on both Martian and moon soil simulant for a period of 50 days without any addition of nutrients."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S10",
+   "type": "simple",
+   "question": "How many pots were used in the plant growth study?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.5",
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.6"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "A total of 840 pots were used in the experiment.",
+   "citations": [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 3,
+     "quote": "This resulted in 840 pots (3 soils614 species620 replicas)."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S11",
+   "type": "simple",
+   "question": "Which plant species did not germinate on the moon soil simulant?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.4",
+    "plants-mars-moon-soil-study.pdf p.8",
+    "plants-mars-moon-soil-study.pdf p.5",
+    "plants-mars-moon-soil-study.pdf p.4",
+    "plants-mars-moon-soil-study.pdf p.4"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "Common vetch did not germinate on moon soil.",
+   "citations": [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 4,
+     "quote": "Common vetch, a nitrogen fixer, did not germinate on moon soil."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S12",
+   "type": "simple",
+   "question": "How deep were the layers that the plant study's Rhine river control soil came from?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.2",
+    "plants-mars-moon-soil-study.pdf p.2",
+    "plants-mars-moon-soil-study.pdf p.2",
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.3"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "The control soil from the Rhine river came from layers 10 meters deep.",
+   "citations": [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 2,
+     "quote": "As a control we used coarse river Rhine soil from 10 m deep layers which is nutrient poor, and free from organic matter and seeds."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S13",
+   "type": "simple",
+   "question": "How long is the Phoenix lander's robotic arm?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.10",
+    "phoenix-mars-landing-press-kit.pdf p.10",
+    "phoenix-mars-landing-press-kit.pdf p.6",
+    "phoenix-mars-landing-press-kit.pdf p.11",
+    "phoenix-mars-landing-press-kit.pdf p.6"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "The robotic arm is 2.35 meters (7.7 feet) long.",
+   "citations": [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 10,
+     "quote": "The aluminum and titanium arm is 2.35 meters (7.7 feet) long."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S14",
+   "type": "simple",
+   "question": "How many ovens does Phoenix's Thermal and Evolved-Gas Analyzer have?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.13",
+    "phoenix-mars-landing-press-kit.pdf p.12",
+    "phoenix-mars-landing-press-kit.pdf p.12",
+    "phoenix-mars-landing-press-kit.pdf p.12",
+    "phoenix-mars-landing-press-kit.pdf p.20"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "The Thermal and Evolved-Gas Analyzer contains eight tiny ovens for samples, and each oven is used only once.",
+   "citations": [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 12,
+     "quote": "The Thermal and Evolved-Gas Analyzer has eight tiny ovens for samples, each to be used only once."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S15",
+   "type": "simple",
+   "question": "What percentage of the Martian atmosphere is carbon dioxide?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.7",
+    "phoenix-mars-landing-press-kit.pdf p.34",
+    "phoenix-mars-landing-press-kit.pdf p.34",
+    "phoenix-mars-landing-press-kit.pdf p.38",
+    "phoenix-mars-landing-press-kit.pdf p.13"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "The Martian atmosphere is composed of 95.3% carbon dioxide.",
+   "citations": [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 7,
+     "quote": "Atmosphere composed chiefly of carbon dioxide (95.3%), nitrogen (2.7%) and argon (1.6%)"
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S16",
+   "type": "simple",
+   "question": "Why will the Mars Descent Imager not be used?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.17",
+    "phoenix-mars-landing-press-kit.pdf p.11",
+    "phoenix-mars-landing-press-kit.pdf p.11",
+    "phoenix-mars-landing-press-kit.pdf p.12",
+    "phoenix-mars-landing-press-kit.pdf p.32"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "The Mars Descent Imager will not be used because spacecraft tests identified a potential data-handling problem that presented an unacceptable risk to a safe landing.",
+   "citations": [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 17,
+     "quote": "However, spacecraft tests identified a potential problem in handling data from the camera during crucial moments of final descent. The potential problem was not with the camera itself, but the risk to a safe landing would be unacceptable and the camera will not be used."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S17",
+   "type": "simple",
+   "question": "How many students should be in each group in Moon Munchies Lesson 6?",
+   "retrieved": [
+    "moon-munchies-lessons-5-6.pdf p.11",
+    "moon-munchies-lessons-5-6.pdf p.14",
+    "moon-munchies-lessons-5-6.pdf p.7",
+    "moon-munchies-lessons-5-6.pdf p.14",
+    "moon-munchies-lessons-5-6.pdf p.12"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "For Moon Munchies Lesson 6, the teacher divides students into groups of two to four.",
+   "citations": [
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 11,
+     "quote": "The teacher divides students into groups of two to four."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S18",
+   "type": "simple",
+   "question": "What is the allowed height range for a student's lunar plant growth chamber?",
+   "retrieved": [
+    "moon-munchies-lessons-5-6.pdf p.11",
+    "moon-munchies-lessons-5-6.pdf p.29",
+    "moon-munchies-lessons-5-6.pdf p.14",
+    "moon-munchies-lessons-5-6.pdf p.19",
+    "moon-munchies-lessons-5-6.pdf p.1"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "Students measure and cut a 5-inch strip and an 11-inch strip, which represent the shortest and highest you can build your lunar plant growth chamber.",
+   "citations": [
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 11,
+     "quote": "of paper and asks them to measure and cut a 5-inch 10."
+    },
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 11,
+     "quote": "strip and an 11-inch strip."
+    },
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 11,
+     "quote": "Which paper strip represents the shortest you can build your lunar plant growth • chamber?"
+    },
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 11,
+     "quote": "Which paper strip represents the highest you can build your lunar plant growth • chamber?"
+    }
+   ],
+   "correct": true,
+   "good_citations": 4,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S19",
+   "type": "simple",
+   "question": "About how much money should each student or team get for the classroom store?",
+   "retrieved": [
+    "moon-munchies-lessons-5-6.pdf p.14",
+    "moon-munchies-lessons-5-6.pdf p.12",
+    "moon-munchies-lessons-5-6.pdf p.12",
+    "moon-munchies-lessons-5-6.pdf p.15",
+    "moon-munchies-lessons-5-6.pdf p.12"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "Each student or team should receive about $16.00.",
+   "citations": [
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 14,
+     "quote": "Each student/team should receive approximately $16.00."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "S20",
+   "type": "simple",
+   "question": "What should students wear at all times according to the Moon Munchies tool safety rules?",
+   "retrieved": [
+    "moon-munchies-lessons-5-6.pdf p.15",
+    "moon-munchies-lessons-5-6.pdf p.6",
+    "moon-munchies-lessons-5-6.pdf p.15",
+    "moon-munchies-lessons-5-6.pdf p.15",
+    "moon-munchies-lessons-5-6.pdf p.12"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "According to the tool safety rules, students should wear safety goggles at all times.",
+   "citations": [
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 15,
+     "quote": "Students should wear safety goggles at all times1."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": true
+  },
+  {
+   "id": "M01",
+   "type": "multi",
+   "question": "What was the pH of the Mars soil simulant in the plant study, and which Phoenix instrument was designed to measure the pH of real Martian soil?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.13",
+    "phoenix-mars-landing-press-kit.pdf p.13",
+    "plants-mars-moon-soil-study.pdf p.2",
+    "plants-mars-moon-soil-study.pdf p.2",
+    "phoenix-mars-landing-press-kit.pdf p.13"
+   ],
+   "top5": false,
+   "status": "answered",
+   "answer": "In the plant study, the pH of the Mars soil simulant was high. For real Martian soil, the wet chemistry laboratory (part of the Microscopy, Electrochemistry and Conductivity Analyzer) was designed to measure pH using sensors.",
+   "citations": [
+    {
+     "document": "plants-mars-moon-soil-study.pdf",
+     "page": 2,
+     "quote": "The pH of all three soils is high."
+    },
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 13,
+     "quote": "Some sensors will give information about the pH of the soil -- the degree to which it is acidic or alkaline."
+    }
+   ],
+   "correct": false,
+   "good_citations": 1,
+   "all_pages_cited": false
+  },
+  {
+   "id": "M02",
+   "type": "multi",
+   "question": "Which was planned to last longer: Phoenix's primary mission on Mars or the plant growth experiment? Give both lengths.",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.24",
+    "phoenix-mars-landing-press-kit.pdf p.6",
+    "phoenix-mars-landing-press-kit.pdf p.22",
+    "phoenix-mars-landing-press-kit.pdf p.16",
+    "phoenix-mars-landing-press-kit.pdf p.18"
+   ],
+   "top5": false,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "correct": false,
+   "good_citations": 0,
+   "all_pages_cited": false
+  },
+  {
+   "id": "M03",
+   "type": "multi",
+   "question": "What reason do both the Moon Munchies guide and the plant study give for growing plants on the Moon?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.1",
+    "plants-mars-moon-soil-study.pdf p.1",
+    "plants-mars-moon-soil-study.pdf p.4",
+    "plants-mars-moon-soil-study.pdf p.8",
+    "plants-mars-moon-soil-study.pdf p.2"
+   ],
+   "top5": false,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "correct": false,
+   "good_citations": 0,
+   "all_pages_cited": false
+  },
+  {
+   "id": "M04",
+   "type": "multi",
+   "question": "When were the Artemis Accords adopted, and when did the Artemis I mission launch?",
+   "retrieved": [
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.9",
+    "nasa-audit-sls-boosters-engines.pdf p.18"
+   ],
+   "top5": false,
+   "status": "answered",
+   "answer": "The Artemis Accords were adopted on October 13, 2020. The sources do not state when the Artemis I mission launched, only that a November 2021 Artemis I launch date was established in a new Agency Baseline Commitment.",
+   "citations": [
+    {
+     "document": "artemis-accords.pdf",
+     "page": 9,
+     "quote": "Adopted on October 13, 2020, in the English language."
+    },
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 18,
+     "quote": "The SLS Program was rebaselined in early 2020 and a new Agency Baseline Commitment was established in which the Agency committed to a November 2021 Artemis I launch date."
+    }
+   ],
+   "correct": false,
+   "good_citations": 1,
+   "all_pages_cited": false
+  },
+  {
+   "id": "M05",
+   "type": "multi",
+   "question": "What kind of harm is Phoenix's planetary protection meant to prevent, and what kind are the Artemis Accords' safety zones meant to prevent?",
+   "retrieved": [
+    "artemis-accords.pdf p.7",
+    "artemis-accords.pdf p.8",
+    "phoenix-mars-landing-press-kit.pdf p.25",
+    "artemis-accords.pdf p.7",
+    "artemis-accords.pdf p.8"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "Phoenix's planetary protection is designed to avoid biological contamination and harmful contamination of celestial bodies, whereas the safety zones under the Artemis Accords are meant to prevent harmful interference.",
+   "citations": [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 25,
+     "quote": "Consistent with this, the United States is a signatory to an international treaty stipulating that exploration must be conducted in a manner that avoids harmful contamination of celestial bodies."
+    },
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 25,
+     "quote": "\"Planetary protection\" is the collection of rules and practices used to avoid biological contamination in the process of exploration."
+    },
+    {
+     "document": "artemis-accords.pdf",
+     "page": 7,
+     "quote": "The area wherein this notification and coordination will be implemented to avoid harmful interference is referred to as a 'safety zone'."
+    }
+   ],
+   "correct": true,
+   "good_citations": 3,
+   "all_pages_cited": true
+  },
+  {
+   "id": "M06",
+   "type": "multi",
+   "question": "How does the U.S. investment in the Phoenix mission compare with the value of NASA's SLS Boosters contract?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.13",
+    "nasa-audit-sls-boosters-engines.pdf p.13",
+    "nasa-audit-sls-boosters-engines.pdf p.3",
+    "nasa-audit-sls-boosters-engines.pdf p.9",
+    "nasa-audit-sls-boosters-engines.pdf p.12"
+   ],
+   "top5": false,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "correct": false,
+   "good_citations": 0,
+   "all_pages_cited": false
+  },
+  {
+   "id": "M07",
+   "type": "multi",
+   "question": "How tall is the SLS core stage, and how much thrust do the two solid rocket boosters provide together?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.10",
+    "nasa-audit-sls-boosters-engines.pdf p.15",
+    "nasa-audit-sls-boosters-engines.pdf p.15",
+    "nasa-audit-sls-boosters-engines.pdf p.10",
+    "nasa-audit-sls-boosters-engines.pdf p.22"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "The SLS core stage is 212 feet tall, and the two solid rocket boosters together provide 7.2 million pounds of thrust.",
+   "citations": [
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 15,
+     "quote": "As the backbone of the SLS rocket, the core stage is the world's tallest rocket stage at 212 feet in height and 27.6 feet in diameter."
+    },
+    {
+     "document": "nasa-audit-sls-boosters-engines.pdf",
+     "page": 10,
+     "quote": "The two boosters together will provide 7.2 million pounds of thrust, which makes up 75 percent of the total thrust during the SLS rocket's first 2 minutes in flight needed to launch the spacecraft into low Earth orbit."
+    }
+   ],
+   "correct": true,
+   "good_citations": 2,
+   "all_pages_cited": true
+  },
+  {
+   "id": "M08",
+   "type": "multi",
+   "question": "Which gets hotter: Phoenix's heat shield during entry or the samples in its Thermal and Evolved-Gas Analyzer? Give both peak temperatures in Celsius.",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.22",
+    "phoenix-mars-landing-press-kit.pdf p.23",
+    "phoenix-mars-landing-press-kit.pdf p.13",
+    "phoenix-mars-landing-press-kit.pdf p.12",
+    "phoenix-mars-landing-press-kit.pdf p.6"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "Phoenix's heat shield gets hotter, reaching a peak of about 1,420 degrees Celsius, whereas the Thermal and Evolved-Gas Analyzer heats samples to temperatures as high as 1,000 degrees Celsius.",
+   "citations": [
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 22,
+     "quote": "Friction will heat the forward-facing surface of the heat shield to a peak of about 1,420 degrees Celsius (2,600 degrees Fahrenheit) at an altitude of 41 kilometers (25.5 miles)."
+    },
+    {
+     "document": "phoenix-mars-landing-press-kit.pdf",
+     "page": 12,
+     "quote": "gradually heats samples to temperatures as high as 1,000 degrees Celsius (1,800 degrees Fahrenheit)."
+    }
+   ],
+   "correct": true,
+   "good_citations": 2,
+   "all_pages_cited": true
+  },
+  {
+   "id": "M09",
+   "type": "multi",
+   "question": "In the plant study, how many seeds went into each pot, and which soil dried out fastest?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.4",
+    "plants-mars-moon-soil-study.pdf p.5"
+   ],
+   "top5": true,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "correct": false,
+   "good_citations": 0,
+   "all_pages_cited": false
+  },
+  {
+   "id": "M10",
+   "type": "multi",
+   "question": "How long do Lesson 5 and Lesson 6 of Moon Munchies each take?",
+   "retrieved": [
+    "moon-munchies-lessons-5-6.pdf p.7",
+    "moon-munchies-lessons-5-6.pdf p.11",
+    "moon-munchies-lessons-5-6.pdf p.14",
+    "moon-munchies-lessons-5-6.pdf p.5",
+    "moon-munchies-lessons-5-6.pdf p.2"
+   ],
+   "top5": true,
+   "status": "answered",
+   "answer": "Lesson 5 takes one hour, and Lesson 6 takes five hours.",
+   "citations": [
+    {
+     "document": "moon-munchies-lessons-5-6.pdf",
+     "page": 7,
+     "quote": "Lesson Duration: Five hours."
+    }
+   ],
+   "correct": true,
+   "good_citations": 1,
+   "all_pages_cited": false
+  },
+  {
+   "id": "N01",
+   "type": "no_answer",
+   "question": "What did Phoenix find in the Martian soil after it landed?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.35",
+    "phoenix-mars-landing-press-kit.pdf p.8",
+    "phoenix-mars-landing-press-kit.pdf p.8",
+    "phoenix-mars-landing-press-kit.pdf p.17",
+    "phoenix-mars-landing-press-kit.pdf p.32"
+   ],
+   "top5": null,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "said_not_found": true
+  },
+  {
+   "id": "N02",
+   "type": "no_answer",
+   "question": "How many countries had signed the Artemis Accords by the end of 2025?",
+   "retrieved": [
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.9",
+    "artemis-accords.pdf p.10",
+    "artemis-accords.pdf p.3",
+    "artemis-accords.pdf p.1"
+   ],
+   "top5": null,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "said_not_found": true
+  },
+  {
+   "id": "N03",
+   "type": "no_answer",
+   "question": "How much did the experiment growing plants in moon and Mars soil simulants cost?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.1",
+    "plants-mars-moon-soil-study.pdf p.2",
+    "plants-mars-moon-soil-study.pdf p.8",
+    "plants-mars-moon-soil-study.pdf p.3",
+    "plants-mars-moon-soil-study.pdf p.5"
+   ],
+   "top5": null,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "said_not_found": true
+  },
+  {
+   "id": "N04",
+   "type": "no_answer",
+   "question": "What were the results of food safety tests on the crops harvested in the plant study?",
+   "retrieved": [
+    "plants-mars-moon-soil-study.pdf p.1",
+    "plants-mars-moon-soil-study.pdf p.8",
+    "plants-mars-moon-soil-study.pdf p.7",
+    "plants-mars-moon-soil-study.pdf p.4",
+    "plants-mars-moon-soil-study.pdf p.1"
+   ],
+   "top5": null,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "said_not_found": true
+  },
+  {
+   "id": "N05",
+   "type": "no_answer",
+   "question": "Who are the astronauts on the Artemis II crew?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.15",
+    "nasa-audit-sls-boosters-engines.pdf p.7",
+    "artemis-accords.pdf p.3",
+    "nasa-audit-sls-boosters-engines.pdf p.3",
+    "phoenix-mars-landing-press-kit.pdf p.44"
+   ],
+   "top5": null,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "said_not_found": true
+  },
+  {
+   "id": "N06",
+   "type": "no_answer",
+   "question": "On what date did Artemis II launch?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.18",
+    "nasa-audit-sls-boosters-engines.pdf p.7",
+    "nasa-audit-sls-boosters-engines.pdf p.15",
+    "nasa-audit-sls-boosters-engines.pdf p.3",
+    "nasa-audit-sls-boosters-engines.pdf p.9"
+   ],
+   "top5": null,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "said_not_found": true
+  },
+  {
+   "id": "N07",
+   "type": "no_answer",
+   "question": "What fine does a country pay if it breaks the Artemis Accords?",
+   "retrieved": [
+    "artemis-accords.pdf p.10",
+    "artemis-accords.pdf p.6",
+    "artemis-accords.pdf p.5",
+    "artemis-accords.pdf p.8",
+    "artemis-accords.pdf p.9"
+   ],
+   "top5": null,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "said_not_found": true
+  },
+  {
+   "id": "N08",
+   "type": "no_answer",
+   "question": "What was the average student score on the Moon Munchies chamber rubric?",
+   "retrieved": [
+    "moon-munchies-lessons-5-6.pdf p.10",
+    "moon-munchies-lessons-5-6.pdf p.3",
+    "moon-munchies-lessons-5-6.pdf p.5",
+    "moon-munchies-lessons-5-6.pdf p.1",
+    "moon-munchies-lessons-5-6.pdf p.13"
+   ],
+   "top5": null,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "said_not_found": true
+  },
+  {
+   "id": "N09",
+   "type": "no_answer",
+   "question": "How much did NASA's Mars Science Laboratory rover cost to build?",
+   "retrieved": [
+    "phoenix-mars-landing-press-kit.pdf p.40",
+    "phoenix-mars-landing-press-kit.pdf p.6",
+    "nasa-audit-sls-boosters-engines.pdf p.20",
+    "phoenix-mars-landing-press-kit.pdf p.43",
+    "phoenix-mars-landing-press-kit.pdf p.39"
+   ],
+   "top5": null,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "said_not_found": true
+  },
+  {
+   "id": "N10",
+   "type": "no_answer",
+   "question": "How much thrust does SpaceX's Starship produce at liftoff?",
+   "retrieved": [
+    "nasa-audit-sls-boosters-engines.pdf p.10",
+    "nasa-audit-sls-boosters-engines.pdf p.10",
+    "phoenix-mars-landing-press-kit.pdf p.27",
+    "phoenix-mars-landing-press-kit.pdf p.27",
+    "phoenix-mars-landing-press-kit.pdf p.18"
+   ],
+   "top5": null,
+   "status": "not_found",
+   "answer": "This is not in your documents.",
+   "citations": [],
+   "said_not_found": true
+  }
+ ]
+}
