@@ -17,7 +17,7 @@ flowchart LR
 ## Results
 
 Measured on 40 fixed questions about 5 public NASA and science PDFs (160 pages):
-30 with an answer in the PDFs, 10 without. "In the top 5" means search found **all** the pages a question needs.
+30 with an answer in the PDFs, 10 without. "In the top 5" means search found all the pages a question needs.
 
 | | First version | Now |
 |---|---|---|
@@ -41,10 +41,9 @@ Needs Python 3.12, a Postgres database with pgvector, and a free Gemini key.
    cp .env.example .env
    ```
 
-2. Fill in `.env`. `GROQ_API_KEY` is optional: it is the backup when Gemini is down.
-   `ADMIN_PASSWORD` opens `/stats` and `CRON_SECRET` protects the daily cleanup. Make up a long random value for each.
+2. Fill in `.env`.
 
-3. Create the tables, add the sample PDFs and start the app at http://localhost:8000:
+3. Create the tables, add the sample PDFs and start the app.
 
    ```sh
    python -m evals.samples
