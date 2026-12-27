@@ -1,8 +1,3 @@
-"""Remember Gemini's replies on disk and stay under the free limits.
-
-An identical request is never sent twice. So a run that stops halfway can
-continue later, and an unchanged question costs nothing.
-"""
 import hashlib
 import json
 import sqlite3
@@ -70,7 +65,6 @@ class Quota:
         ).fetchone()
 
     def used_today(self) -> int:
-        # Google's daily count restarts at midnight Pacific time.
         now = datetime.fromtimestamp(time.time(), ZoneInfo("America/Los_Angeles"))
         return self._sent_since(now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp())[0]
 
