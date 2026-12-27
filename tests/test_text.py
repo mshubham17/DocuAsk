@@ -2,6 +2,7 @@ import io
 
 import pytest
 from pypdf import PdfWriter
+from pypdf.generic import DictionaryObject, NameObject, StreamObject
 
 from app.chunker import split_pages, split_text
 from app.pdf_reader import BadPDF, read_pages
@@ -18,7 +19,7 @@ def test_unusable_pdfs_give_a_clear_message(pdf):
         read_pages(b"hello")
     with pytest.raises(BadPDF, match="damaged"):
         read_pages(b"%PDF-1.4 broken")
-    with pytest.raises(BadPDF, match="No text"):
+    with pytest.raises(BadPDF, match="empty"):
         read_pages(pdf([""]))
     locked = PdfWriter()
     locked.add_blank_page(100, 100)
@@ -71,3 +72,16 @@ def test_real_quotes_pass(quote):
 ])
 def test_fake_quotes_fail(quote):
     assert not quote_on_page(quote, PAGE)
+
+
+def test_scanned_pdf_is_recognised():
+    writer = PdfWriter()
+    page = writer.add_blank_page(100, 100)
+    picture = StreamObject()
+    picture.update({NameObject("/Type"): NameObject("/XObject"), NameObject("/Subtype"): NameObject("/Image")})
+    page[NameObject("/Resources")] = DictionaryObject({NameObject("/XObject"): DictionaryObject(
+        {NameObject("/Im1"): writer._add_object(picture)})})
+    file = io.BytesIO()
+    writer.write(file)
+    with pytest.raises(BadPDF, match="scanned"):
+        read_pages(file.getvalue())

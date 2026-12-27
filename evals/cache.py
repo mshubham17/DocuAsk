@@ -11,9 +11,16 @@ import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import numpy as np
+
 
 class Cache:
-    def __init__(self, path):
+    def __init__(self, path, embeddings=None):
+        """embeddings: an optional file of saved embeddings, used before asking Gemini."""
+        self.saved, self.used = {}, {}
+        if embeddings and embeddings.exists():
+            file = np.load(embeddings)
+            self.saved = dict(zip(file["keys"].tolist(), file["vectors"]))
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.lock = threading.Lock()  # searches run a few at a time
         self.db.execute("CREATE TABLE IF NOT EXISTS replies (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
@@ -21,14 +28,24 @@ class Cache:
         self.hits = self.misses = 0
 
     def get(self, *request):
+        key = self._key(request)
+        if key in self.saved:
+            self.used[key] = self.saved[key]
+            return self.saved[key].tolist()
         with self.lock:
-            row = self.db.execute("SELECT value FROM replies WHERE key = ?", (self._key(request),)).fetchone()
+            row = self.db.execute("SELECT value FROM replies WHERE key = ?", (key,)).fetchone()
             self.hits, self.misses = self.hits + bool(row), self.misses + (not row)
+        if row and request[0] == "embedding":
+            self.used[key] = np.array(json.loads(row[0]), dtype=np.float32)
         return json.loads(row[0]) if row else None
 
     def put(self, value, *request) -> None:
         with self.lock, self.db:
             self.db.execute("INSERT OR REPLACE INTO replies VALUES (?, ?)", (self._key(request), json.dumps(value)))
+
+    def save_used_embeddings(self, path) -> None:
+        """Save every embedding this run needed, in a small file that can go in git."""
+        np.savez_compressed(path, keys=np.array(list(self.used)), vectors=np.array(list(self.used.values())))
 
     @staticmethod
     def _key(request) -> str:
@@ -37,12 +54,6 @@ class Cache:
 
 class DailyLimit(Exception):
     """Sending more today could go over the free daily limit."""
-
-
-def estimate_tokens(text: str) -> int:
-    """Guess high on purpose: digits and symbols often take a whole token each."""
-    letters = sum(c.isalpha() or c.isspace() for c in text)
-    return letters // 3 + (len(text) - letters) + 1
 
 
 class Quota:

@@ -13,11 +13,15 @@ MAX_PER_DOCUMENT = 3  # leave room in the top 5 for a second document
 CANDIDATES = 20  # how many results each search offers before the best are picked
 
 
-def find_chunks(question: str, document_ids: list[int] | None = None) -> list[dict]:
-    """document_ids limits the search to those documents. None means all of them."""
-    rankings = [db.search(ai.embed_question(question), CANDIDATES, document_ids)]
-    if KEYWORDS:
-        rankings.append(db.keyword_search(question, CANDIDATES, document_ids))
+def find_chunks(question: str, visitor: str = db.SAMPLE, embed=None) -> list[dict]:
+    """Search the sample PDFs and the visitor's own uploads.
+
+    embed may return None when Gemini is down. Then only the keyword search runs.
+    """
+    vector = (embed or ai.embed_question)(question)
+    rankings = [db.search(vector, CANDIDATES, visitor)] if vector else []
+    if KEYWORDS or not vector:
+        rankings.append(db.keyword_search(question, CANDIDATES, visitor))
     chunks = combine(rankings)
     if RERANK:
         chunks = rerank(question, chunks)

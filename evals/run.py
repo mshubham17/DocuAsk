@@ -21,14 +21,17 @@ from google.genai.errors import APIError
 from psycopg import sql
 
 from app import ai, answering, chunker, db, search
+from app.limits import estimate_tokens
 from app.pdf_reader import read_pages
-from evals.cache import Cache, DailyLimit, Quota, estimate_tokens
+from evals.cache import Cache, DailyLimit, Quota
 from evals.scoring import changes, score_question, summarize
 
 HERE = Path(__file__).parent
 SAMPLES = HERE.parent / "samples"
 QUESTIONS = HERE / "questions.json"
 BASELINE = HERE / "baseline.json"
+EXPECTED = HERE / "expected.json"  # the search scores that --check protects
+EMBEDDINGS = SAMPLES / "embeddings.npz"  # so --check and evals.samples need no Gemini quota
 RESULTS = HERE / "results"
 
 # Google's free limits, from AI Studio in December 2026, and what we allow ourselves.
@@ -75,6 +78,9 @@ def use_cache(cache: Cache) -> tuple[Quota, Quota]:
         vectors = [cache.get(*key(text)) for text in texts]
         missing = [(i, texts[i]) for i, vector in enumerate(vectors) if vector is None]
         for batch, tokens in batches(missing):
+            if not os.environ.get("GEMINI_API_KEY"):
+                sys.exit("The samples, questions or chunks changed, so new embeddings are needed."
+                         " Run this on your computer: python -m evals.run --search-only --save")
             embed_quota.wait(len(batch), tokens)
             for (i, text), vector in zip(batch, real_embed([text for _, text in batch]), strict=True):
                 vectors[i] = vector
@@ -89,41 +95,40 @@ def use_cache(cache: Cache) -> tuple[Quota, Quota]:
             answer_quota.wait(1, estimate_tokens(ai.INSTRUCTIONS + question + "".join(c["text"] for c in chunks)))
             saved = real_ask(question, chunks).model_dump()
             cache.put(saved, *request)
-        return ai.ModelAnswer.model_validate(saved)
+        return ai.Reply.model_validate(saved)
 
     ai._embed, ai.ask_model = embed, ask_model
     return embed_quota, answer_quota
 
 
 def load_samples() -> None:
-    """Index the sample PDFs in their own schema, one per combination of index settings."""
-    index = [chunker.CHUNK_SIZE, chunker.CHUNK_OVERLAP, ai.EMBEDDING_MODEL, ai.EMBEDDING_SIZE]
-    files = sorted(SAMPLES.glob("*.pdf"))
-    index += [hashlib.sha256(file.read_bytes()).hexdigest() for file in files]
+    """Index the sample PDFs. Continues where an interrupted run stopped."""
+    db.create_tables()
+    for file in sorted(SAMPLES.glob("*.pdf")):
+        data = file.read_bytes()
+        pages = read_pages(data)
+        document_id, new = db.add_document(
+            db.SAMPLE, hashlib.sha256(data).hexdigest(), file.name, pages, chunker.split_pages(pages))
+        if new:
+            print(f"Indexing {file.name}", flush=True)
+        while db.index_batch(db.SAMPLE, document_id, ai.embed_chunks):
+            pass
+
+
+def use_own_schema() -> None:
+    """Keep test documents away from visitors: one schema per combination of index settings."""
+    index = ["v2", chunker.CHUNK_SIZE, chunker.CHUNK_OVERLAP, ai.EMBEDDING_MODEL, ai.EMBEDDING_SIZE]
+    index += [hashlib.sha256(file.read_bytes()).hexdigest() for file in sorted(SAMPLES.glob("*.pdf"))]
     db.SCHEMA = "eval_" + hashlib.sha256(json.dumps(index).encode()).hexdigest()[:12]
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         conn.execute(sql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(sql.Identifier(db.SCHEMA)))
-    db.create_tables()
-    done = {document["name"] for document in db.list_documents()}
-    for file in files:
-        if file.name not in done:
-            pages = read_pages(file.read_bytes())
-            chunks = chunker.split_pages(pages)
-            print(f"Indexing {file.name}: {len(chunks)} chunks", flush=True)
-            db.save_document(file.name, pages, chunks, ai.embed_chunks(file.name, [c["text"] for c in chunks]))
 
 
-def right_documents(question: dict) -> list[int] | None:
-    names = {e["document"] for group in question["evidence"] for e in group}
-    return [d["id"] for d in db.list_documents() if d["name"] in names] or None
-
-
-def run_questions(questions: list[dict], search_only: bool, pick_documents: bool) -> list[dict]:
+def run_questions(questions: list[dict], search_only: bool) -> list[dict]:
     for question in questions:
         ai.embed_question(question["question"])  # one by one, to respect the speed limit
     with ThreadPoolExecutor(5) as pool:  # the vectors are saved now, so this only waits for the database
-        searches = list(pool.map(
-            lambda q: search.find_chunks(q["question"], right_documents(q) if pick_documents else None), questions))
+        searches = list(pool.map(lambda q: search.find_chunks(q["question"]), questions))
     rows = []
     for question, chunks in zip(questions, searches, strict=True):
         result = None if search_only else answering.answer_from_chunks(question["question"], chunks)
@@ -157,7 +162,8 @@ def main() -> None:
     parser.add_argument("--keywords", action=argparse.BooleanOptionalAction, default=search.KEYWORDS)
     parser.add_argument("--rerank", action=argparse.BooleanOptionalAction, default=search.RERANK)
     parser.add_argument("--max-per-document", type=int, default=search.MAX_PER_DOCUMENT)
-    parser.add_argument("--pick-documents", action="store_true", help="pretend the visitor picked the right documents")
+    parser.add_argument("--save", action="store_true", help="save these embeddings and scores for --check")
+    parser.add_argument("--check", action="store_true", help="fail if the search scores are lower than the saved ones")
     args = parser.parse_args()
     chunker.CHUNK_SIZE, chunker.CHUNK_OVERLAP = args.chunk_size, args.chunk_overlap
     search.KEYWORDS, search.RERANK, search.MAX_PER_DOCUMENT = args.keywords, args.rerank, args.max_per_document
@@ -168,11 +174,12 @@ def main() -> None:
     if before and before["questions_sha256"] != fingerprint:
         sys.exit("The questions or answer key changed since that result, so the scores can't be compared.")
 
-    cache = Cache(HERE / "cache.sqlite")
+    cache = Cache(HERE / "cache.sqlite", EMBEDDINGS)
     quotas = use_cache(cache)
     try:
+        use_own_schema()
         load_samples()
-        rows = run_questions(json.loads(QUESTIONS.read_text()), args.search_only, args.pick_documents)
+        rows = run_questions(json.loads(QUESTIONS.read_text()), args.search_only)
     except DailyLimit as limit:
         sys.exit(f"\nStopped before going over a daily limit. {limit}. Run the same command tomorrow to continue.")
     except APIError as error:
@@ -183,7 +190,7 @@ def main() -> None:
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE)
     report = {
         "date": now.isoformat(timespec="seconds"), "note": args.note, "search_only": args.search_only,
-        "commit": commit.stdout.strip(), "settings": settings() | {"documents_picked": args.pick_documents},
+        "commit": commit.stdout.strip(), "settings": settings(),
         "questions_sha256": fingerprint,
         "requests_sent_to_gemini": cache.misses,
         "scores": summarize(rows), "questions": rows,
@@ -198,6 +205,19 @@ def main() -> None:
     if not BASELINE.exists() and not args.search_only:
         BASELINE.write_text(text)
         print("This first full run is now the baseline.")
+    if args.save:
+        cache.save_used_embeddings(EMBEDDINGS)
+        EXPECTED.write_text(json.dumps(protected(report), indent=1) + "\n")
+    if args.check:
+        expected = json.loads(EXPECTED.read_text())
+        lower = [name for name, score in protected(report).items() if score[0] < expected[name][0]]
+        if lower:
+            sys.exit(f"FAILED: lower than expected: {', '.join(lower)}. Expected {expected}")
+        print("Search quality is as expected.")
+
+
+def protected(report: dict) -> dict:
+    return {name: score for name, score in report["scores"].items() if name.endswith("in top 5")}
 
 
 if __name__ == "__main__":

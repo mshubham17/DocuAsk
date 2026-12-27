@@ -1,16 +1,19 @@
-"""Everything that talks to Gemini."""
+"""Everything that talks to the AI models: Gemini, and Groq as the backup."""
 import json
 import os
 from functools import lru_cache
 
+import httpx2
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
 
 ANSWER_MODEL = "gemini-3.5-flash-lite"
+BACKUP_MODEL = "openai/gpt-oss-120b"  # on Groq
 EMBEDDING_MODEL = "gemini-embedding-2"
 EMBEDDING_SIZE = 768
 EMBEDDING_BATCH = 50
+TIMEOUT = 25  # seconds
 
 INSTRUCTIONS = """You answer questions using only the numbered sources you are given.
 
@@ -36,11 +39,31 @@ class ModelAnswer(BaseModel):
     citations: list[Citation]
 
 
+class Reply(ModelAnswer):
+    """The model's answer, plus what we monitor."""
+    model: str = ANSWER_MODEL
+    tokens: int = 0
+
+
+# The same shape as ModelAnswer, in the strict form Groq asks for.
+BACKUP_SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["found", "answer", "citations"],
+    "properties": {
+        "found": {"type": "boolean"},
+        "answer": {"type": "string"},
+        "citations": {"type": "array", "items": {
+            "type": "object", "additionalProperties": False, "required": ["source", "quote"],
+            "properties": {"source": {"type": "integer"}, "quote": {"type": "string"}},
+        }},
+    },
+}
+
+
 @lru_cache
 def _client() -> genai.Client:
     return genai.Client(
         api_key=os.environ["GEMINI_API_KEY"],
-        http_options=types.HttpOptions(timeout=60_000),  # milliseconds
+        http_options=types.HttpOptions(timeout=TIMEOUT * 1000),  # milliseconds
     )
 
 
@@ -69,20 +92,46 @@ def embed_question(question: str) -> list[float]:
     return _embed([f"task: search result | query: {question}"])[0]
 
 
-def ask_model(question: str, chunks: list[dict]) -> ModelAnswer:
+def _prompt(question: str, chunks: list[dict]) -> str:
     sources = [
         {"source": number, "document": c["document"], "page": c["page"], "text": c["text"]}
         for number, c in enumerate(chunks, start=1)
     ]
     # JSON keeps document text inside quoted strings, separate from our question.
-    prompt = json.dumps({"sources": sources, "question": question}, ensure_ascii=False)
+    return json.dumps({"sources": sources, "question": question}, ensure_ascii=False)
+
+
+def ask_model(question: str, chunks: list[dict]) -> Reply:
     result = _client().models.generate_content(
         model=ANSWER_MODEL,
-        contents=prompt,
+        contents=_prompt(question, chunks),
         config=types.GenerateContentConfig(
             system_instruction=INSTRUCTIONS,
             response_mime_type="application/json",
             response_schema=ModelAnswer,
         ),
     )
-    return ModelAnswer.model_validate_json(result.text or "")
+    answer = ModelAnswer.model_validate_json(result.text or "")
+    tokens = result.usage_metadata.total_token_count if result.usage_metadata else 0
+    return Reply(**answer.model_dump(), tokens=tokens or 0)
+
+
+def ask_backup(question: str, chunks: list[dict]) -> Reply:
+    """The same question, rules and answer format, sent to Groq."""
+    response = httpx2.post(
+        "https://api.groq.com/openai/v1/chat/completions",
+        headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},
+        timeout=TIMEOUT,
+        json={
+            "model": BACKUP_MODEL,
+            "messages": [{"role": "system", "content": INSTRUCTIONS},
+                         {"role": "user", "content": _prompt(question, chunks)}],
+            "reasoning_effort": "low",
+            "response_format": {"type": "json_schema", "json_schema": {
+                "name": "answer", "strict": True, "schema": BACKUP_SCHEMA}},
+        },
+    )
+    response.raise_for_status()
+    body = response.json()
+    answer = ModelAnswer.model_validate_json(body["choices"][0]["message"]["content"] or "")
+    return Reply(**answer.model_dump(), model=BACKUP_MODEL, tokens=body.get("usage", {}).get("total_tokens", 0))
