@@ -1,4 +1,3 @@
-"""Numbers about each request, for the private stats page. Never text, questions or file names."""
 import html
 import logging
 import time
@@ -11,13 +10,11 @@ log = logging.getLogger("uvicorn.error")
 
 @contextmanager
 def measure(action: str):
-    """Save how long the block took and how it ended. The block may fill in more numbers."""
     record = {"status": "ok", "model": None, "tokens": None, "pages_found": None, "error": None}
     start = time.perf_counter()
     try:
         yield record
     except Exception as error:
-        # Only the kind of error: its message could contain document text.
         record["status"], record["error"] = "error", type(error).__name__
         log.error("%s failed: %s", action, record["error"])
         raise
@@ -28,7 +25,7 @@ def measure(action: str):
                 conn.execute("INSERT INTO events (action, status, milliseconds, model, tokens, pages_found, error) VALUES"
                              " (%(action)s, %(status)s, %(milliseconds)s, %(model)s, %(tokens)s, %(pages_found)s, %(error)s)",
                              record)
-        except Exception as error:  # monitoring must never break the app
+        except Exception as error:
             log.error("could not save an event: %s", type(error).__name__)
 
 

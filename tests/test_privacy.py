@@ -1,4 +1,3 @@
-"""Prove that visitor A can't reach visitor B's files, using the real app and real Postgres."""
 import pytest
 
 from app import db
@@ -32,7 +31,6 @@ def test_visitor_a_cannot_reach_visitor_b(bob, new_visitor, fake_ai):
     alice = new_visitor()
     assert names(alice) == []
     fake_ai["asked"].clear()
-    # The same question that Bob asked: no search result, and no saved answer of his.
     reply = alice.post("/api/ask", json=QUESTION)
     assert reply.json()["status"] == "not_found" and "flowerpot" not in reply.text
     assert fake_ai["asked"] == []
@@ -41,7 +39,6 @@ def test_visitor_a_cannot_reach_visitor_b(bob, new_visitor, fake_ai):
     assert alice.get(page).status_code == 404 and SECRET not in alice.get(page).text
     assert alice.post(f"/api/documents/{bob.document}/index").status_code == 404
     assert alice.delete(f"/api/documents/{bob.document}").status_code == 404
-    # Uploading the same file gives Alice her own copy, and doesn't reveal that Bob has it.
     mine = alice.post("/api/documents", files={"file": ("mine.pdf", bob.data)}).json()
     assert mine["new"] and mine["id"] != bob.document
     alice.delete(f"/api/documents/{mine['id']}")
@@ -51,7 +48,7 @@ def test_visitor_a_cannot_reach_visitor_b(bob, new_visitor, fake_ai):
 def test_guessed_cookies_do_not_work(bob, new_visitor):
     with db.connect() as conn:
         owner = conn.execute("SELECT visitor FROM documents WHERE id = %s", (bob.document,)).fetchone()["visitor"]
-    for cookie in (owner, "sample", "", "x" * 43, "%' OR 1=1 --"):  # even the stored hash is not a way in
+    for cookie in (owner, "sample", "", "x" * 43, "%' OR 1=1 --"):
         mallory = new_visitor()
         mallory.cookies.set("visitor", cookie)
         assert names(mallory) == []
@@ -71,7 +68,6 @@ def test_uploads_stop_working_after_24_hours_and_are_deleted(bob, new_visitor, m
     assert names(bob) == ["bob.pdf"]
     set_age(bob.document, 25)
     assert bob.get(f"/api/documents/{bob.document}/pages/1").status_code == 404
-    # Invisible at once, even before the cleanup runs.
     assert names(bob) == [] and "flowerpot" not in bob.post("/api/ask", json=QUESTION).text
     monkeypatch.setenv("CRON_SECRET", "test")
     assert new_visitor().get("/api/cleanup", headers={"Authorization": "Bearer test"}).json()["deleted"] == 1

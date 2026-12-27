@@ -1,4 +1,3 @@
-"""Shared test helpers."""
 import os
 import uuid
 
@@ -6,7 +5,7 @@ import psycopg
 import pytest
 from psycopg import sql
 
-from app import ai, db, main  # importing main loads .env
+from app import ai, db, main
 from evals.tiny_pdf import make_pdf
 
 
@@ -17,7 +16,6 @@ def pdf():
 
 @pytest.fixture(scope="module")
 def database():
-    """Real Postgres, inside a temporary schema that is removed afterwards."""
     if not os.environ.get("DATABASE_URL"):
         pytest.skip("DATABASE_URL is not set")
     before, db.SCHEMA = db.SCHEMA, "test_" + uuid.uuid4().hex
@@ -35,7 +33,6 @@ def database():
 
 @pytest.fixture
 def fake_ai(monkeypatch):
-    """A pretend Gemini. It counts its calls and answers with the first source's text."""
     calls = {"embedded": 0, "asked": []}
 
     def embed(texts):
@@ -54,6 +51,5 @@ def fake_ai(monkeypatch):
 
 @pytest.fixture
 def new_visitor():
-    """Call it to get a separate browser, with its own cookies."""
     from fastapi.testclient import TestClient
     return lambda: TestClient(main.app)

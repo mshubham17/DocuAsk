@@ -11,13 +11,12 @@ import numpy as np
 
 class Cache:
     def __init__(self, path, embeddings=None):
-        """embeddings: an optional file of saved embeddings, used before asking Gemini."""
         self.saved, self.used = {}, {}
         if embeddings and embeddings.exists():
             file = np.load(embeddings)
             self.saved = dict(zip(file["keys"].tolist(), file["vectors"]))
         self.db = sqlite3.connect(path, check_same_thread=False)
-        self.lock = threading.Lock()  # searches run a few at a time
+        self.lock = threading.Lock()
         self.db.execute("CREATE TABLE IF NOT EXISTS replies (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         self.db.execute("CREATE TABLE IF NOT EXISTS sent (time REAL, model TEXT, requests INTEGER, tokens INTEGER)")
         self.hits = self.misses = 0
@@ -39,7 +38,6 @@ class Cache:
             self.db.execute("INSERT OR REPLACE INTO replies VALUES (?, ?)", (self._key(request), json.dumps(value)))
 
     def save_used_embeddings(self, path) -> None:
-        """Save every embedding this run needed, in a small file that can go in git."""
         np.savez_compressed(path, keys=np.array(list(self.used)), vectors=np.array(list(self.used.values())))
 
     @staticmethod
@@ -48,12 +46,10 @@ class Cache:
 
 
 class DailyLimit(Exception):
-    """Sending more today could go over the free daily limit."""
+    pass
 
 
 class Quota:
-    """Our own count of what we send to one model. It is saved on disk, so it survives a restart."""
-
     def __init__(self, cache: Cache, model: str, per_minute: int, per_day: int, tokens_per_minute: int):
         self.cache, self.model = cache, model
         self.per_minute, self.per_day, self.tokens_per_minute = per_minute, per_day, tokens_per_minute
@@ -69,7 +65,6 @@ class Quota:
         return self._sent_since(now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp())[0]
 
     def wait(self, requests: int, tokens: int) -> None:
-        """Wait until this fits in the last minute's limits, then count it. Counted even if it fails."""
         if requests > self.per_minute or tokens > self.tokens_per_minute:
             raise ValueError("This batch is larger than a whole minute's limit")
         if self.used_today() + requests > self.per_day:

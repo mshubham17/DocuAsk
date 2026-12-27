@@ -59,7 +59,7 @@
   #intro { font-size:1.45rem; line-height:1.25; letter-spacing:-.02em; margin-bottom:16px; }
   #shelf p { margin-top:8px; } #shelf li .link { margin-top:6px; min-height:28px; }
 
-  @media (min-width:1081px) {  /* each column scrolls on its own */
+  @media (min-width:1081px) {
     body { height:100vh; height:100dvh; display:flex; flex-direction:column; }
     main { flex:1; min-height:0; } main > * { overflow:auto; }
   }
@@ -133,7 +133,6 @@ const pause = seconds => new Promise(done => setTimeout(done, seconds * 1000));
 const pagesOf = d => `${d.page_count} page${d.page_count === 1 ? "" : "s"}`;
 let library = [];
 
-// textContent shows document text as plain text, so it can never run as HTML.
 function make(tag, text = "", className = "") {
   const el = document.createElement(tag);
   el.textContent = text; el.className = className;
@@ -152,12 +151,9 @@ async function api(url, options) {
   return body;
 }
 
-// ---- The reader: any page of any document, with the quote marked ----
-
 const reader = { id: null, page: 1, count: 0, request: 0, from: null };
 const isOverlay = () => getComputedStyle($("close")).display !== "none";
 
-// Compare letters and digits only, because PDFs break lines and words in odd places.
 function squash(text) {
   let letters = ""; const places = [];
   for (let i = 0; i < text.length; i++)
@@ -182,7 +178,7 @@ async function openPage(id, number, quote = "", show = true) {
   }
   try {
     const page = await api(`/api/documents/${id}/pages/${number}`);
-    if (request !== reader.request) return;  // something else was opened meanwhile
+    if (request !== reader.request) return;
     Object.assign(reader, { id, page: page.page, count: page.page_count });
     $("title").textContent = $("title").title = page.name;
     $("position").textContent = `${page.page} of ${page.page_count}`;
@@ -228,8 +224,6 @@ document.addEventListener("keydown", event => {
   if (event.key === "/" && !$("reader").classList.contains("open")) { event.preventDefault(); $("question").focus(); }
 });
 
-// ---- Documents ----
-
 function row(d) {
   const item = make("li"), open = make("button", "", "file");
   open.append(make("span", d.name, "name"), make("small", pagesOf(d)));
@@ -250,7 +244,6 @@ function row(d) {
     remove.disabled = true;
     try {
       await api(`/api/documents/${d.id}`, { method: "DELETE" });
-      // Remove every answer that quotes it, and close it if it is open.
       for (const el of document.querySelectorAll("article")) if (el.documents.includes(d.id)) el.remove();
       say("upload-status", `Deleted ${d.name}.`);
       if (reader.id === d.id) { reader.id = null; openFirst(); }
@@ -276,8 +269,6 @@ function openFirst() {
   if (first && !isOverlay()) openPage(first.id, 1, "", false);
 }
 
-// Prepare small batches until everything is done. The server remembers what is finished,
-// so after a closed tab or a lost connection this continues where it stopped.
 let indexing = false;
 async function indexWaiting() {
   if (indexing) return;
@@ -291,7 +282,7 @@ async function indexWaiting() {
           Object.assign(next, await api(`/api/documents/${next.id}/index`, { method: "POST" }));
           failures = 0;
           const bar = $(`bar-${next.id}`);
-          if (!bar) break;  // deleted meanwhile
+          if (!bar) break;
           bar.value = next.indexed;
           const percent = `${Math.floor(100 * next.indexed / next.chunks)}% ready`;
           note(next.wait ? `${percent}. Waiting for the free limit…` : percent);
@@ -325,7 +316,7 @@ async function upload(file) {
 
 $("add").onclick = () => $("file").click();
 $("file").onchange = () => upload($("file").files[0]);
-let drags = 0;  // dragenter and dragleave also fire for every element inside the page
+let drags = 0;
 const hasFile = event => event.dataTransfer?.types.includes("Files");
 addEventListener("dragenter", event => { if (hasFile(event)) { drags++; document.body.classList.add("dropping"); } });
 addEventListener("dragleave", event => { if (hasFile(event) && --drags <= 0) { drags = 0; document.body.classList.remove("dropping"); } });
@@ -335,8 +326,6 @@ addEventListener("drop", event => {
   event.preventDefault(); drags = 0; document.body.classList.remove("dropping");
   upload(event.dataTransfer.files[0]);
 });
-
-// ---- Questions ----
 
 function showAnswer(question, result) {
   const article = make("article");
@@ -350,7 +339,6 @@ function showAnswer(question, result) {
     article.append(source);
   }
   $("answers").prepend(article);
-  // On a wide screen, show the first source right away.
   if (result.citations.length && !isOverlay()) article.querySelector(".source").click();
 }
 

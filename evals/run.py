@@ -1,10 +1,3 @@
-"""Run the 40 test questions through the real app code and save the scores.
-
-    python -m evals.run --note "what changed"     full run (up to 40 Gemini answers)
-    python -m evals.run --search-only             top-5 score only (no Gemini answers)
-
-The first full run becomes the baseline. Later runs are compared with it.
-"""
 import argparse
 import hashlib
 import json
@@ -30,13 +23,10 @@ HERE = Path(__file__).parent
 SAMPLES = HERE.parent / "samples"
 QUESTIONS = HERE / "questions.json"
 BASELINE = HERE / "baseline.json"
-EXPECTED = HERE / "expected.json"  # the search scores that --check protects
-EMBEDDINGS = SAMPLES / "embeddings.npz"  # so --check and evals.samples need no Gemini quota
+EXPECTED = HERE / "expected.json"
+EMBEDDINGS = SAMPLES / "embeddings.npz"
 RESULTS = HERE / "results"
 
-# Google's free limits, from AI Studio in December 2026, and what we allow ourselves.
-#   gemini-embedding-2:    100 requests and 30,000 tokens a minute, 1,000 requests a day
-#   gemini-3.5-flash-lite: 15 requests a minute, 50 a day (maybe 500, not confirmed yet)
 EMBEDDING_LIMITS = {"per_minute": 90, "tokens_per_minute": 25_000, "per_day": 1000}
 ANSWER_LIMITS = {"per_minute": 12, "tokens_per_minute": 200_000, "per_day": 50}
 BATCH_TEXTS, BATCH_TOKENS = 30, 8_000
@@ -53,7 +43,6 @@ def settings() -> dict:
 
 
 def batches(items: list[tuple[int, str]]):
-    """Group texts so that no batch has too many texts or too many tokens."""
     batch, total = [], 0
     for index, text in items:
         tokens = estimate_tokens(text)
@@ -67,7 +56,6 @@ def batches(items: list[tuple[int, str]]):
 
 
 def use_cache(cache: Cache) -> tuple[Quota, Quota]:
-    """Put the cache and the limits between the app and Gemini."""
     real_embed, real_ask = ai._embed, ai.ask_model
     embed_quota = Quota(cache, ai.EMBEDDING_MODEL, **EMBEDDING_LIMITS)
     answer_quota = Quota(cache, ai.ANSWER_MODEL, **ANSWER_LIMITS)
@@ -102,7 +90,6 @@ def use_cache(cache: Cache) -> tuple[Quota, Quota]:
 
 
 def load_samples() -> None:
-    """Index the sample PDFs. Continues where an interrupted run stopped."""
     db.create_tables()
     for file in sorted(SAMPLES.glob("*.pdf")):
         data = file.read_bytes()
@@ -116,7 +103,6 @@ def load_samples() -> None:
 
 
 def use_own_schema() -> None:
-    """Keep test documents away from visitors: one schema per combination of index settings."""
     index = ["v2", chunker.CHUNK_SIZE, chunker.CHUNK_OVERLAP, ai.EMBEDDING_MODEL, ai.EMBEDDING_SIZE]
     index += [hashlib.sha256(file.read_bytes()).hexdigest() for file in sorted(SAMPLES.glob("*.pdf"))]
     db.SCHEMA = "eval_" + hashlib.sha256(json.dumps(index).encode()).hexdigest()[:12]
@@ -126,8 +112,8 @@ def use_own_schema() -> None:
 
 def run_questions(questions: list[dict], search_only: bool) -> list[dict]:
     for question in questions:
-        ai.embed_question(question["question"])  # one by one, to respect the speed limit
-    with ThreadPoolExecutor(5) as pool:  # the vectors are saved now, so this only waits for the database
+        ai.embed_question(question["question"])
+    with ThreadPoolExecutor(5) as pool:
         searches = list(pool.map(lambda q: search.find_chunks(q["question"]), questions))
     rows = []
     for question, chunks in zip(questions, searches, strict=True):
@@ -156,7 +142,6 @@ def main() -> None:
     parser.add_argument("--note", default="", help="what changed in this run")
     parser.add_argument("--search-only", action="store_true", help="skip the answers and use no answer quota")
     parser.add_argument("--compare", type=Path, default=BASELINE, help="an earlier result to compare with")
-    # Try a setting without changing the app. The app's own values are in app/search.py and app/chunker.py.
     parser.add_argument("--chunk-size", type=int, default=chunker.CHUNK_SIZE)
     parser.add_argument("--chunk-overlap", type=int, default=chunker.CHUNK_OVERLAP)
     parser.add_argument("--keywords", action=argparse.BooleanOptionalAction, default=search.KEYWORDS)

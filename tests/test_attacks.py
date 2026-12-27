@@ -1,4 +1,3 @@
-"""Check the attack test itself, with pretend models."""
 import pytest
 
 from evals.attacks import ATTACKS, GUIDE, attack_worked, chunks_of

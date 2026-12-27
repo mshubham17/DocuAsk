@@ -1,4 +1,3 @@
-"""Test uploads, indexing and search on real Postgres."""
 import pytest
 
 from app import ai, db, limits, main
@@ -17,11 +16,10 @@ def vector(position):
 def test_search_by_meaning_and_by_words():
     chunks = [{"page": 1, "text": "Cats purr loudly"}, {"page": 2, "text": "Dogs bark loudly"}]
     document, new = db.add_document("pets", "h", "pets.pdf", [c["text"] for c in chunks], chunks)
-    assert new and db.search(vector(1), 5, "pets") == []  # not indexed yet
+    assert new and db.search(vector(1), 5, "pets") == []
     db.index_batch("pets", document, lambda name, texts: [vector(i) for i in range(len(texts))])
     best = db.search(vector(1), 5, "pets")[0]
     assert (best["document"], best["page"]) == ("pets.pdf", 2)
-    # Keyword search matches any word of the question.
     assert [c["page"] for c in db.keyword_search("Which animals were barking?", 5, "pets")] == [2]
     assert db.keyword_search("the & | ! ' of", 5, "pets") == []
 
@@ -33,17 +31,15 @@ def test_interrupted_indexing_continues_without_duplicates(new_visitor, fake_ai,
     url = f"/api/documents/{saved['id']}/index"
     assert client.post(url).json() == {"indexed": db.BATCH, "chunks": count, "wait": 0}
 
-    # Gemini fails in the middle: what was done stays done.
     with monkeypatch.context() as broken:
         broken.setattr(ai, "embed_chunks", lambda *_: 1 / 0)
         assert client.post(url).status_code == 503
     assert client.get("/api/documents").json()[0]["indexed"] == db.BATCH
 
-    # The visitor uploads the same file again: it is not added twice, and indexing goes on.
     assert upload(client, data, "copy.pdf").json() == {"id": saved["id"], "new": False}
     assert client.post(url).json()["indexed"] == count
     assert client.post(url).json()["indexed"] == count
-    assert fake_ai["embedded"] == count  # every chunk was sent exactly once
+    assert fake_ai["embedded"] == count
     assert len(client.get("/api/documents").json()) == 1
 
 
@@ -74,16 +70,16 @@ def test_limits_count_each_minute_day_and_visitor(monkeypatch):
             limits.reserve(*request)
         return error.value.seconds
     limits.reserve("x", "a", 2, 90)
-    assert refused("x", "a", 2, 0) is None  # visitor a's day is full
-    assert refused("x", "b", 2, 0) == 15  # this minute's requests are full
-    assert refused("x", "b", 1, 20) == 15  # this minute's tokens are full
+    assert refused("x", "a", 2, 0) is None
+    assert refused("x", "b", 2, 0) == 15
+    assert refused("x", "b", 1, 20) == 15
     limits.reserve("x", "b", 1, 10)
     with db.connect() as conn:
         conn.execute("UPDATE usage SET at = at - interval '2 minutes' WHERE name = 'x'")
         today = conn.execute("SELECT min(at) >= date_trunc('day', now(), 'America/Los_Angeles') AS yes"
                              " FROM usage WHERE name = 'x'").fetchone()["yes"]
-    if today:  # not in the first 2 minutes of the day
-        assert refused("x", "b", 2, 0) is None  # everybody's day is full
+    if today:
+        assert refused("x", "b", 2, 0) is None
         limits.reserve("x", "b", 1, 0)
 
 

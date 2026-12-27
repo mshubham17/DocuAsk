@@ -1,4 +1,3 @@
-"""Question in, checked answer out."""
 import hashlib
 import json
 
@@ -12,8 +11,6 @@ UNVERIFIED = "I found something related, but could not verify a supporting quote
 
 
 def answer_question(question: str, visitor: str, record: dict) -> dict:
-    """record collects numbers for monitoring. Never put text in it."""
-    # The key includes the visitor's current documents, so a new upload means a fresh answer.
     documents = [[d["id"], d["indexed"]] for d in db.list_documents(visitor)]
     key = hashlib.sha256(json.dumps([" ".join(question.lower().split()), documents]).encode()).hexdigest()
     saved = db.get_answer(visitor, key)
@@ -32,7 +29,7 @@ def answer_question(question: str, visitor: str, record: dict) -> dict:
 
     result = answer_from_chunks(question, chunks, ask)
     record["status"] = result["status"]
-    if result["status"] != "unverified":  # that one may go better next time
+    if result["status"] != "unverified":
         db.save_answer(visitor, key, result)
     return result
 
@@ -48,11 +45,10 @@ def answer_from_chunks(question: str, chunks: list[dict], ask=None) -> dict:
     citations = []
     for item in reply.citations:
         if not 1 <= item.source <= len(chunks):
-            continue  # the model cited a source that doesn't exist
+            continue
         chunk = chunks[item.source - 1]
         if not quote_on_page(item.quote, chunk["page_text"]):
-            continue  # the quote isn't on that page
-        # Document and page come from our database, never from the model.
+            continue
         citation = {"document_id": chunk["document_id"], "document": chunk["document"], "page": chunk["page"], "quote": tidy(item.quote)}
         if citation not in citations:
             citations.append(citation)

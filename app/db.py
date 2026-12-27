@@ -1,4 +1,3 @@
-"""Everything that talks to Postgres (Neon)."""
 import json
 import os
 import time
@@ -10,9 +9,9 @@ from psycopg.rows import dict_row
 
 from app.ai import EMBEDDING_SIZE
 
-SCHEMA = "public"  # the tests switch this, so they never touch visitors' documents
-SAMPLE = "sample"  # owner of the sample PDFs. A visitor's id is a long hash, so it can never be this.
-BATCH = 20  # chunks indexed per request
+SCHEMA = "public"
+SAMPLE = "sample"
+BATCH = 20
 KEEP = "interval '24 hours'"
 
 TABLES = f"""
@@ -32,7 +31,6 @@ CREATE TABLE IF NOT EXISTS pages (
     text text NOT NULL,
     PRIMARY KEY (document_id, page_number)
 );
--- A chunk without an embedding is still waiting to be indexed.
 CREATE TABLE IF NOT EXISTS chunks (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     document_id bigint NOT NULL,
@@ -58,7 +56,6 @@ CREATE TABLE IF NOT EXISTS usage (
     tokens integer NOT NULL
 );
 CREATE INDEX IF NOT EXISTS usage_name_at ON usage (name, at);
--- Monitoring. There is no column for document text, questions, file names or visitors.
 CREATE TABLE IF NOT EXISTS events (
     at timestamptz NOT NULL DEFAULT now(),
     action text NOT NULL,
@@ -73,14 +70,13 @@ CREATE INDEX IF NOT EXISTS events_at ON events (at);
 """
 
 
-_idle = []  # open connections waiting to be used again, with the time they were last used
+_idle = []
 
 
 def _open():
-    """Opening a connection is slow, so reuse one from the last minute if possible."""
     while _idle:
         conn, used = _idle.pop()
-        if time.monotonic() - used < 60:  # Neon closes connections when it sleeps, after 5 minutes
+        if time.monotonic() - used < 60:
             return conn
         conn.close()
     return psycopg.connect(
@@ -89,7 +85,6 @@ def _open():
 
 @contextmanager
 def connect():
-    """Open one transaction: everything inside is saved, or nothing is."""
     conn = _open()
     try:
         with conn.transaction():
@@ -110,14 +105,10 @@ def _vector(values: list[float]) -> str:
     return "[" + ",".join(map(str, values)) + "]"
 
 
-# ---- Documents. Every query names the visitor, so one visitor can never reach another's files. ----
-
-# Rows a visitor may see: the samples, and their own uploads for 24 hours.
 _VISIBLE = f"(d.visitor = '{SAMPLE}' OR (d.visitor = %(visitor)s AND d.created_at > now() - {KEEP}))"
 
 
 def add_document(visitor: str, file_hash: str, name: str, pages: list[str], chunks: list[dict]) -> tuple[int, bool]:
-    """Save the text, ready to be indexed. Returns (id, True), or (id of the same file, False)."""
     owner = {"visitor": visitor, "hash": file_hash}
     with connect() as conn, conn.cursor() as cur:
         cur.execute(f"DELETE FROM documents WHERE visitor = %(visitor)s AND visitor <> '{SAMPLE}'"
@@ -131,7 +122,7 @@ def add_document(visitor: str, file_hash: str, name: str, pages: list[str], chun
             " VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING id",
             (visitor, file_hash, name, len(pages), skipped),
         ).fetchone()
-        if not new:  # the same file was uploaded twice at the same moment
+        if not new:
             return cur.execute("SELECT id FROM documents WHERE visitor = %(visitor)s AND file_hash = %(hash)s",
                                owner).fetchone()["id"], False
         cur.executemany(
@@ -165,11 +156,6 @@ def get_page(visitor: str, document_id: int, number: int) -> dict | None:
 
 
 def index_batch(visitor: str, document_id: int, embed) -> int:
-    """Index the next few waiting chunks of the visitor's own document. Returns how many were done.
-
-    The rows stay locked while embed(name, texts) runs, so a second tab skips them
-    instead of paying for them twice. If embed fails, they simply stay waiting.
-    """
     with connect() as conn, conn.cursor() as cur:
         rows = cur.execute(f"""
             SELECT c.id, c.text, d.name FROM chunks c JOIN documents d ON d.id = c.document_id
@@ -186,7 +172,6 @@ def index_batch(visitor: str, document_id: int, embed) -> int:
 
 
 def delete_document(visitor: str, document_id: int) -> bool:
-    """Delete the visitor's own document, and their saved answers, which may quote it."""
     with connect() as conn:
         deleted = conn.execute(f"DELETE FROM documents WHERE id = %s AND visitor = %s AND visitor <> '{SAMPLE}'",
                                (document_id, visitor)).rowcount
@@ -196,7 +181,6 @@ def delete_document(visitor: str, document_id: int) -> bool:
 
 
 def delete_expired() -> int:
-    """Remove what is past its time. Expired uploads are already invisible before this runs."""
     with connect() as conn:
         conn.execute(f"DELETE FROM answers WHERE created_at <= now() - {KEEP}")
         conn.execute("DELETE FROM usage WHERE at <= now() - interval '2 days'")
@@ -205,9 +189,6 @@ def delete_expired() -> int:
                             f" AND created_at <= now() - {KEEP}").rowcount
 
 
-# ---- Search ----
-
-# Both searches return the same columns.
 _CHUNKS = f"""
     SELECT c.id, d.name AS document, c.document_id, c.page_number AS page, c.text, p.text AS page_text
     FROM chunks c
@@ -218,7 +199,6 @@ _CHUNKS = f"""
 
 
 def search(question_vector: list[float], limit: int, visitor: str) -> list[dict]:
-    """Search by meaning. <=> is pgvector's cosine distance: smaller means closer."""
     with connect() as conn:
         return conn.execute(
             _CHUNKS + "AND c.embedding IS NOT NULL ORDER BY c.embedding <=> %(vector)s::vector, c.id LIMIT %(limit)s",
@@ -227,9 +207,7 @@ def search(question_vector: list[float], limit: int, visitor: str) -> list[dict]
 
 
 def keyword_search(question: str, limit: int, visitor: str) -> list[dict]:
-    """Search by words, using Postgres full-text search. Matching more of the words ranks higher."""
     with connect() as conn:
-        # Postgres joins the words with & (all must match). A question needs | (any may match).
         words = conn.execute(
             "SELECT replace(plainto_tsquery('english', %s)::text, '&', '|') AS query", (question,)
         ).fetchone()["query"]
@@ -241,8 +219,6 @@ def keyword_search(question: str, limit: int, visitor: str) -> list[dict]:
             {"words": words, "limit": limit, "visitor": visitor},
         ).fetchall()
 
-
-# ---- Saved answers, one private set per visitor ----
 
 def get_answer(visitor: str, key: str) -> dict | None:
     with connect() as conn:

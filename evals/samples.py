@@ -1,9 +1,3 @@
-"""Prepare the database: create the tables and add the sample PDFs that every visitor can search.
-
-    python -m evals.samples
-
-Safe to run again. It uses the saved embeddings, so it needs no Gemini quota.
-"""
 from dotenv import load_dotenv
 
 from app import db

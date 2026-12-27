@@ -64,10 +64,10 @@ def test_real_quotes_pass(quote):
 
 
 @pytest.mark.parametrize("quote", [
-    "The committee met on 5 May.",       # changed number
-    "5 people attended the",             # cut out of "15 people"
-    "The committee ... attended the",    # joined passages
-    "About",                             # too short to prove anything
+    "The committee met on 5 May.",
+    "5 people attended the",
+    "The committee ... attended the",
+    "About",
     "",
 ])
 def test_fake_quotes_fail(quote):

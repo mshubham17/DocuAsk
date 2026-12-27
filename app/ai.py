@@ -1,4 +1,3 @@
-"""Everything that talks to the AI models: Gemini, and Groq as the backup."""
 import json
 import os
 from functools import lru_cache
@@ -9,11 +8,11 @@ from google.genai import types
 from pydantic import BaseModel
 
 ANSWER_MODEL = "gemini-3.5-flash-lite"
-BACKUP_MODEL = "openai/gpt-oss-120b"  # on Groq
+BACKUP_MODEL = "openai/gpt-oss-120b"
 EMBEDDING_MODEL = "gemini-embedding-2"
 EMBEDDING_SIZE = 768
 EMBEDDING_BATCH = 50
-TIMEOUT = 25  # seconds
+TIMEOUT = 25
 
 INSTRUCTIONS = """You answer questions using only the numbered sources you are given.
 
@@ -40,12 +39,10 @@ class ModelAnswer(BaseModel):
 
 
 class Reply(ModelAnswer):
-    """The model's answer, plus what we monitor."""
     model: str = ANSWER_MODEL
     tokens: int = 0
 
 
-# The same shape as ModelAnswer, in the strict form Groq asks for.
 BACKUP_SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["found", "answer", "citations"],
     "properties": {
@@ -63,7 +60,7 @@ BACKUP_SCHEMA = {
 def _client() -> genai.Client:
     return genai.Client(
         api_key=os.environ["GEMINI_API_KEY"],
-        http_options=types.HttpOptions(timeout=TIMEOUT * 1000),  # milliseconds
+        http_options=types.HttpOptions(timeout=TIMEOUT * 1000),
     )
 
 
@@ -73,7 +70,6 @@ def _embed(texts: list[str]) -> list[list[float]]:
         batch = texts[i:i + EMBEDDING_BATCH]
         result = _client().models.embed_content(
             model=EMBEDDING_MODEL,
-            # One Content per text. A plain list would be merged into a single vector.
             contents=[types.Content(parts=[types.Part(text=text)]) for text in batch],
             config=types.EmbedContentConfig(output_dimensionality=EMBEDDING_SIZE),
         )
@@ -83,7 +79,6 @@ def _embed(texts: list[str]) -> list[list[float]]:
     return vectors
 
 
-# This model expects these prefixes, so it knows a question from a document.
 def embed_chunks(title: str, texts: list[str]) -> list[list[float]]:
     return _embed([f"title: {title} | text: {text}" for text in texts])
 
@@ -97,7 +92,6 @@ def _prompt(question: str, chunks: list[dict]) -> str:
         {"source": number, "document": c["document"], "page": c["page"], "text": c["text"]}
         for number, c in enumerate(chunks, start=1)
     ]
-    # JSON keeps document text inside quoted strings, separate from our question.
     return json.dumps({"sources": sources, "question": question}, ensure_ascii=False)
 
 
@@ -117,7 +111,6 @@ def ask_model(question: str, chunks: list[dict]) -> Reply:
 
 
 def ask_backup(question: str, chunks: list[dict]) -> Reply:
-    """The same question, rules and answer format, sent to Groq."""
     response = httpx2.post(
         "https://api.groq.com/openai/v1/chat/completions",
         headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},

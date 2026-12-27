@@ -1,4 +1,3 @@
-"""The web app: one page and a few small API routes."""
 import hashlib
 import logging
 import os
@@ -22,14 +21,12 @@ ROOT = Path(__file__).parent
 load_dotenv(ROOT.parent / ".env")
 log = logging.getLogger("uvicorn.error")
 
-MAX_UPLOAD = 4 * 1024 * 1024  # Vercel rejects requests over 4.5 MB
+MAX_UPLOAD = 4 * 1024 * 1024
 BUSY = "The service is busy or unavailable. Please try again in a minute."
 WEEK = 7 * 24 * 60 * 60
 
 app = FastAPI(title="DocuAsk", docs_url=None, redoc_url=None, openapi_url=None)
 
-
-# ---- Errors: visitors get a friendly message, never the details ----
 
 @app.exception_handler(BadPDF)
 def bad_pdf(_: Request, error: BadPDF):
@@ -46,7 +43,6 @@ async def protect(request: Request, call_next):
     try:
         response = await call_next(request)
     except Exception as error:
-        # Caught here because the server would log the full message, which could contain document text.
         log.error("request failed: %s", type(error).__name__)
         response = JSONResponse({"detail": BUSY}, 503)
     response.headers["Content-Security-Policy"] = (
@@ -59,12 +55,9 @@ async def protect(request: Request, call_next):
     return response
 
 
-# ---- Who is asking ----
-
 def get_visitor(request: Request, response: Response) -> str:
-    """Each browser gets a random secret cookie. The database only sees its hash."""
     secret = request.cookies.get("visitor", "")
-    if len(secret) != 43:  # the length token_urlsafe(32) always gives
+    if len(secret) != 43:
         secret = secrets.token_urlsafe(32)
         response.set_cookie("visitor", secret, max_age=WEEK, httponly=True, samesite="strict",
                             secure=bool(os.environ.get("VERCEL")))
@@ -75,12 +68,9 @@ Visitor = Annotated[str, Depends(get_visitor)]
 
 
 def is_secret(given: str, name: str) -> bool:
-    """Compare with a secret from the settings. If the secret isn't set, nothing matches."""
     expected = os.environ.get(name, "")
     return bool(expected) and secrets.compare_digest(given.encode(), expected.encode())
 
-
-# ---- Routes ----
 
 class Question(BaseModel):
     question: str = Field(max_length=500)
@@ -98,7 +88,6 @@ def documents(visitor: Visitor):
 
 @app.post("/api/documents", status_code=201)
 def upload(visitor: Visitor, file: UploadFile = File()):
-    """Save the text only. The page then calls /index until every chunk is searchable."""
     data = file.file.read(MAX_UPLOAD + 1)
     if len(data) > MAX_UPLOAD:
         raise HTTPException(413, "This PDF is too large. The limit is 4 MB.")
@@ -113,7 +102,6 @@ def upload(visitor: Visitor, file: UploadFile = File()):
 
 @app.get("/api/documents/{document_id}/pages/{number}")
 def page(document_id: int, number: int, visitor: Visitor):
-    """The text of one page, so visitors can read a quote in its place."""
     found = db.get_page(visitor, document_id, number)
     if not found:
         raise HTTPException(404, "This page is not available.")
@@ -122,7 +110,6 @@ def page(document_id: int, number: int, visitor: Visitor):
 
 @app.post("/api/documents/{document_id}/index")
 def index(document_id: int, visitor: Visitor):
-    """Index one small batch. Calling it again continues where it stopped."""
     def embed(name, texts):
         limits.reserve(ai.EMBEDDING_MODEL, visitor, len(texts), sum(map(limits.estimate_tokens, texts)))
         return ai.embed_chunks(name, texts)
@@ -131,7 +118,7 @@ def index(document_id: int, visitor: Visitor):
     with measure("index") as record:
         try:
             if not db.index_batch(visitor, document_id, embed):
-                wait = 3  # finished, or another tab is working on the last chunks
+                wait = 3
         except limits.LimitReached as limit:
             if limit.seconds is None:
                 raise
@@ -162,7 +149,6 @@ def ask(body: Question, visitor: Visitor):
 
 @app.get("/api/cleanup")
 def cleanup(request: Request):
-    """Vercel calls this once a day, so uploads are removed even when nobody visits."""
     if not is_secret(request.headers.get("authorization", "").removeprefix("Bearer "), "CRON_SECRET"):
         raise HTTPException(401)
     with measure("cleanup"):

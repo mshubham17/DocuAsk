@@ -1,4 +1,3 @@
-"""Test retry, backup model and the fallback to keyword search, with pretend failures."""
 import httpx2
 import pytest
 from google.genai.errors import ClientError, ServerError
@@ -12,7 +11,6 @@ OVER_LIMIT = ClientError(429, {"error": {"message": "quota"}})
 
 @pytest.fixture
 def models(monkeypatch):
-    """Set what each model does, in order. Returns the list of models that were called."""
     called = []
 
     def play(gemini, groq=None):
@@ -40,7 +38,7 @@ def models(monkeypatch):
     (["ok"], [], ["gemini"]),
     ([BUSY, "ok"], [], ["gemini", "gemini"]),
     ([httpx2.ReadTimeout("slow"), BUSY], ["ok"], ["gemini", "gemini", "groq"]),
-    ([OVER_LIMIT], ["ok"], ["gemini", "groq"]),  # asking again would not help
+    ([OVER_LIMIT], ["ok"], ["gemini", "groq"]),
 ])
 def test_retry_then_backup(models, gemini, groq, expected):
     called = models(gemini, groq)
@@ -89,4 +87,4 @@ def test_backup_request_and_reply(monkeypatch):
     monkeypatch.setattr(httpx2, "post", post)
     reply = ai.ask_backup("Q", [{"document": "a.pdf", "page": 1, "text": "text"}])
     assert (reply.answer, reply.model, reply.tokens) == ("A", ai.BACKUP_MODEL, 12)
-    assert sent["json"]["messages"][0]["content"] == ai.INSTRUCTIONS  # the same safety rules
+    assert sent["json"]["messages"][0]["content"] == ai.INSTRUCTIONS

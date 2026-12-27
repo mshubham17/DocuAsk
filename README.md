@@ -33,17 +33,29 @@ The settings were chosen on these same 30 questions,so expect a smaller gain on 
 
 Needs Python 3.12, a Postgres database with pgvector, and a free Gemini key.
 
-```sh
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
-cp .env.example .env             
-python -m evals.samples            
-uvicorn app.main:app --reload     
-```
+1. Install it and create your settings file:
 
-```sh
-python -m pytest                           
-python -m evals.run --note "what changed"    
-python -m evals.run --search-only --check    
-python -m evals.attacks                      
-```
+   ```sh
+   python3.12 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements-dev.txt
+   cp .env.example .env
+   ```
+
+2. Fill in `.env`. `GROQ_API_KEY` is optional: it is the backup when Gemini is down.
+   `ADMIN_PASSWORD` opens `/stats` and `CRON_SECRET` protects the daily cleanup. Make up a long random value for each.
+
+3. Create the tables, add the sample PDFs and start the app at http://localhost:8000:
+
+   ```sh
+   python -m evals.samples
+   uvicorn app.main:app --reload
+   ```
+
+| Command | What it does |
+|---|---|
+| `python -m pytest` | Runs the tests with a pretend AI |
+| `python -m evals.run --note "what changed"` | Scores the 40 questions. Uses up to 40 free answers |
+| `python -m evals.run --search-only --check` | Scores search only, with no AI quota. GitHub runs this on every push |
+| `python -m evals.attacks` | Tests 10 PDFs with hidden instructions |
+
+Sample PDF sources and licences: [samples/CREDITS.md](samples/CREDITS.md)

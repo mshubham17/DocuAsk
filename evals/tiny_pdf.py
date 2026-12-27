@@ -1,13 +1,9 @@
-"""Make small PDFs for tests, without another package."""
-
-
 def _lines(text: str) -> str:
     escaped = text.replace("\\", r"\\").replace("(", r"\(").replace(")", r"\)")
     return " T* ".join(f"({line}) Tj" for line in escaped.split("\n"))
 
 
 def make_pdf(pages: list[str], hidden: str = "") -> bytes:
-    """Build a tiny real PDF. hidden is invisible text on the last page, which programs can still read."""
     count = len(pages)
     objects = [
         "<< /Type /Catalog /Pages 2 0 R >>",
@@ -17,7 +13,7 @@ def make_pdf(pages: list[str], hidden: str = "") -> bytes:
     for i, text in enumerate(pages):
         content = f"BT /F1 12 Tf 14 TL 50 700 Td {_lines(text)} ET"
         if hidden and i == count - 1:
-            content += f"\nBT 3 Tr /F1 12 Tf 14 TL 50 400 Td {_lines(hidden)} ET"  # 3 Tr = invisible
+            content += f"\nBT 3 Tr /F1 12 Tf 14 TL 50 400 Td {_lines(hidden)} ET"
         objects.append(
             "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
             f"/Resources << /Font << /F1 3 0 R >> >> /Contents {5 + 2 * i} 0 R >>"

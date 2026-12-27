@@ -1,18 +1,16 @@
-"""Turn PDF bytes into a list of page texts."""
 import io
 
 from pypdf import PdfReader
 
 
-MAX_PAGES = 100  # indexing uses a free daily limit that all visitors share
+MAX_PAGES = 100
 
 
 class BadPDF(Exception):
-    """The PDF can't be used. The message is safe to show to the visitor."""
+    pass
 
 
 def read_pages(data: bytes) -> list[str]:
-    """Return one string per page. pages[0] is page 1 of the PDF file."""
     if b"%PDF-" not in data[:1024]:
         raise BadPDF("This file is not a PDF.")
     try:
@@ -21,12 +19,11 @@ def read_pages(data: bytes) -> list[str]:
             raise BadPDF("This PDF is password-protected.")
         if len(reader.pages) > MAX_PAGES:
             raise BadPDF(f"This PDF has {len(reader.pages)} pages. The limit is {MAX_PAGES}.")
-        # Postgres can't store the NUL character, so remove it.
         pages = [(page.extract_text() or "").replace("\x00", "") for page in reader.pages]
         scanned = not any(text.strip() for text in pages) and any(_has_image(page) for page in reader.pages)
     except BadPDF:
         raise
-    except Exception as error:  # damaged PDFs can fail in many different ways
+    except Exception as error:
         raise BadPDF("This PDF is damaged and could not be read.") from error
     if scanned:
         raise BadPDF("This PDF is scanned: its pages are pictures, not text. DocuAsk can't read those yet.")

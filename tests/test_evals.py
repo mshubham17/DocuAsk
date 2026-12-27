@@ -1,4 +1,3 @@
-"""Check the scoring rules and the cache with made-up replies."""
 import pytest
 
 from app import ai
@@ -48,7 +47,7 @@ def test_scores_count_the_right_questions():
     rows = [score_question(MULTI, [A, C], reply("answered", "5 food", A, wrong_page)),
             score_question(NONE, [A], reply("unverified"))]
     scores = summarize(rows)
-    assert scores["Right pages in top 5"] == [1, 1]  # the no-answer question is left out
+    assert scores["Right pages in top 5"] == [1, 1]
     assert scores["Citations on a right page"] == [1, 2]
     assert scores["Answers citing every needed page"] == [0, 1]
     assert scores['Correct "not in your documents"'] == [0, 1]
@@ -70,13 +69,13 @@ def test_same_request_is_sent_once(monkeypatch, tmp_path):
         ai.embed_chunks("a", [str(i) for i in range(40)])
         ai.ask_model("Q", [chunk])
     assert sent == [30, 10, "Q"]
-    ai.ask_model("Q", [chunk | {"text": "y"}])  # different search results are a new request
+    ai.ask_model("Q", [chunk | {"text": "y"}])
     assert sent[-1] == "Q" and len(sent) == 4
 
 
 @pytest.fixture
 def clock(monkeypatch):
-    now = [1_800_000_000.0]  # exactly midnight in California, when the daily count resets
+    now = [1_800_000_000.0]
     monkeypatch.setattr(cache_module.time, "time", lambda: now[0])
     monkeypatch.setattr(cache_module.time, "sleep", lambda s: now.__setitem__(0, now[0] + s))
     return now

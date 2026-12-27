@@ -1,4 +1,3 @@
-"""Test the web app with a pretend AI, so no Gemini quota is used."""
 import pytest
 from fastapi.testclient import TestClient
 
@@ -17,7 +16,7 @@ def client(monkeypatch):
         (ai, "embed_question", [0.0]),
     ]:
         monkeypatch.setattr(module, name, lambda *_, result=result, **__: result)
-    monkeypatch.setattr(db, "connect", nowhere)  # monitoring has nowhere to save, and must not mind
+    monkeypatch.setattr(db, "connect", nowhere)
     monkeypatch.setattr(reliable, "RETRY_AFTER", 0)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     return TestClient(main.app)
@@ -85,7 +84,7 @@ def test_stats_and_cleanup_need_their_secret(client, monkeypatch):
     for secret in ("ADMIN_PASSWORD", "CRON_SECRET"):
         monkeypatch.delenv(secret, raising=False)
     assert client.get("/stats").status_code == 401
-    assert client.get("/stats", auth=("admin", "")).status_code == 401  # no password set: nobody gets in
+    assert client.get("/stats", auth=("admin", "")).status_code == 401
     assert client.get("/api/cleanup", headers={"Authorization": "Bearer "}).status_code == 401
     monkeypatch.setenv("ADMIN_PASSWORD", "right")
     assert client.get("/stats", auth=("admin", "wrong")).status_code == 401

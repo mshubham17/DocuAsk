@@ -1,9 +1,3 @@
-"""Put the most useful chunks first, with a small model that runs inside this app.
-
-Vector search compares two separate summaries (the question's and the chunk's).
-This model reads the question and the chunk together, so it judges better but is
-slower. That is why it only sees the best candidates, never the whole library.
-"""
 from functools import lru_cache
 from pathlib import Path
 
@@ -12,7 +6,7 @@ import onnxruntime
 from tokenizers import Padding, Tokenizer, Truncation
 
 FOLDER = Path(__file__).parent / "reranker"
-MAX_TOKENS = 512  # the most this model can read at once
+MAX_TOKENS = 512
 
 
 @lru_cache

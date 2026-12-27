@@ -1,27 +1,22 @@
-"""Turn the app's replies into scores. No AI is used here, so the same replies always score the same."""
 import re
 
 from app.quotes import quote_on_page, tidy
 
 
 def mentions(text: str, option: str) -> bool:
-    """Whole numbers only: "5" must not match inside "50", "2.5" or "15"."""
     start = r"(?<!\w)(?<!\d[.,])" if option[0].isalnum() else ""
-    end = r"(?!\d|,\d|\.0*[1-9])" if option[-1].isdigit() else ""  # 16.00 is still 16
+    end = r"(?!\d|,\d|\.0*[1-9])" if option[-1].isdigit() else ""
     return re.search(start + re.escape(option) + end, tidy(text).lower()) is not None
 
 
 def score_question(question: dict, retrieved: list[dict], result: dict | None) -> dict:
-    """retrieved and citations are lists of {"document", "page"}. result is None in a search-only run."""
     groups = [{(e["document"], e["page"]) for e in group} for group in question["evidence"]]
     found = {(r["document"], r["page"]) for r in retrieved}
     answerable = question["type"] != "no_answer"
     row = {
         "id": question["id"], "type": question["type"], "question": question["question"],
         "retrieved": [f"{r['document']} p.{r['page']}" for r in retrieved],
-        # Every needed fact must have one of its pages in the top 5.
         "top5": all(group & found for group in groups) if answerable else None,
-        # Stricter: the chunk itself must contain the answer's text, not just come from the right page.
         "text5": all(
             any(r["document"] == e["document"] and r["page"] == e["page"] and quote_on_page(e["quote"], r["text"])
                 for e in group for r in retrieved)
@@ -44,7 +39,6 @@ def score_question(question: dict, retrieved: list[dict], result: dict | None) -
 
 
 def summarize(rows: list[dict]) -> dict:
-    """Each score is [how many passed, out of how many]."""
     answerable = [r for r in rows if r["type"] != "no_answer"]
 
     def count(key, items):
